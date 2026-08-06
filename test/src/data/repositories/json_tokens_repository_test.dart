@@ -261,8 +261,8 @@ void main() {
     );
 
     test(
-      'marks conflicting cross-set curly aliases as unresolved '
-      'and reports diagnostics',
+      'resolves a path defined by several sets to the last one in '
+      'resolution order',
       () async {
         await _writeJsonFile(
           tempDir,
@@ -326,9 +326,166 @@ void main() {
           (token) => token.fullName.endsWith('Color Aliases/Pressed'),
         );
 
-        expect(aliasToken.valuesByModeName['']!.resolveValue, isNull);
-        expect(aliasToken.valuesByModeName[''], isA<AliasUnresolved<int>>());
-        expect(diagnostics.join('\n'), contains('Unresolved reference'));
+        // primitives_b.json is later in the resolution order, so its #f0f0f0
+        // shadows the #fafafa that primitives_a.json declared at the same path.
+        expect(aliasToken.valuesByModeName['']!.resolveValue, 0xfff0f0f0);
+        expect(diagnostics, isEmpty);
+      },
+    );
+
+    test(
+      'resolves curly aliases that omit the set name',
+      () async {
+        await _writeJsonFile(tempDir, 'primitives.json', {
+          'Value': {
+            'stone': {
+              '55': {r'$type': 'color', r'$value': '#535c61'},
+            },
+          },
+        });
+        await _writeJsonFile(tempDir, 'aliases.json', {
+          'Value': {
+            'Border': {
+              'Primary': {r'$type': 'color', r'$value': '{Value.stone.55}'},
+            },
+          },
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {
+            'Color Primitives': './primitives.json',
+            'Color Aliases': './aliases.json',
+          },
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+        final aliasToken = tokens.whereType<DesignToken<int>>().singleWhere(
+          (token) => token.fullName.endsWith('Value/Border/Primary'),
+        );
+
+        expect(aliasToken.valuesByModeName['']!.resolveValue, 0xff535c61);
+        expect(diagnostics, isEmpty);
+      },
+    );
+
+    test(
+      'reads a 2025.10 resolver with sources arrays and pointer '
+      'resolutionOrder entries',
+      () async {
+        await _writeJsonFile(tempDir, 'ramp.json', {
+          'Value': {
+            'stone': {
+              '55': {r'$type': 'color', r'$value': '#535c61'},
+            },
+          },
+        });
+        await _writeJsonFile(tempDir, 'semantic.json', {
+          'Value': {
+            'semantic': {
+              'Red': {r'$type': 'color', r'$value': '#ff1c1c'},
+            },
+          },
+        });
+        await _writeJsonFile(tempDir, 'aliases.json', {
+          'Value': {
+            'Border': {
+              'Primary': {r'$type': 'color', r'$value': '{Value.stone.55}'},
+            },
+          },
+        });
+        final resolverFile = File('${tempDir.path}/resolver.json');
+        await resolverFile.writeAsString(
+          jsonEncode({
+            'version': '2025.10',
+            'sets': {
+              // One set drawing from two files, which the old shape could not
+              // express.
+              'Color Primitives': {
+                'sources': [
+                  {r'$ref': './ramp.json'},
+                  {r'$ref': './semantic.json'},
+                ],
+              },
+              'Color Aliases': {
+                'sources': [
+                  {r'$ref': './aliases.json'},
+                ],
+              },
+            },
+            'resolutionOrder': [
+              {r'$ref': '#/sets/Color Primitives'},
+              {r'$ref': '#/sets/Color Aliases'},
+            ],
+          }),
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+        final names = tokens.map((token) => token.fullName).toSet();
+
+        expect(
+          tokens
+              .whereType<DesignToken<int>>()
+              .singleWhere(
+                (token) => token.fullName.endsWith('Value/Border/Primary'),
+              )
+              .valuesByModeName['']!
+              .resolveValue,
+          0xff535c61,
+        );
+        expect(
+          names.any((name) => name.endsWith('Value/semantic/Red')),
+          isTrue,
+        );
+        expect(diagnostics, isEmpty);
+      },
+    );
+
+    test(
+      'rejects a resolutionOrder entry pointing at a modifier',
+      () async {
+        await _writeJsonFile(tempDir, 'ramp.json', {
+          'Value': {
+            'stone': {
+              '55': {r'$type': 'color', r'$value': '#535c61'},
+            },
+          },
+        });
+        final resolverFile = File('${tempDir.path}/resolver.json');
+        await resolverFile.writeAsString(
+          jsonEncode({
+            'version': '2025.10',
+            'sets': {
+              'Color Primitives': {
+                'sources': [
+                  {r'$ref': './ramp.json'},
+                ],
+              },
+            },
+            'resolutionOrder': [
+              {r'$ref': '#/sets/Color Primitives'},
+              {r'$ref': '#/modifiers/theme'},
+            ],
+          }),
+        );
+
+        expect(
+          () => sut.getTokens(paths: [resolverFile.path]),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('no modifier support'),
+            ),
+          ),
+        );
       },
     );
 

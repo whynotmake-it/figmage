@@ -95,11 +95,17 @@ class FileJsonTokensRepository implements JsonTokensRepository {
     final tokensByKey = <String, _RawJsonToken>{
       for (final token in rawTokens) token.cacheKey: token,
     };
+    // The resolver merges every set into one tree, so a reference names a path
+    // in that merged tree and never mentions the set it came from. The
+    // set-scoped key stays indexed as well so references that do spell out the
+    // set keep resolving.
     final tokensByCanonicalPath = <String, List<_RawJsonToken>>{};
     for (final token in rawTokens) {
-      tokensByCanonicalPath
-          .putIfAbsent(token.canonicalPathKey, () => <_RawJsonToken>[])
-          .add(token);
+      for (final key in {token.mergedPathKey, token.canonicalPathKey}) {
+        tokensByCanonicalPath
+            .putIfAbsent(key, () => <_RawJsonToken>[])
+            .add(token);
+      }
     }
 
     final aliasCache = <String, AliasOr<dynamic>>{};
@@ -184,12 +190,14 @@ class FileJsonTokensRepository implements JsonTokensRepository {
 class _ResolverManifest {
   const _ResolverManifest({
     required this.version,
-    required this.setRefsByName,
+    required this.setSourcesByName,
     required this.resolutionOrder,
   });
 
   final String version;
-  final Map<String, String> setRefsByName;
+
+  /// Each set may draw from more than one token file, in declaration order.
+  final Map<String, List<String>> setSourcesByName;
   final List<String> resolutionOrder;
 }
 
@@ -209,6 +217,10 @@ class _RawJsonToken {
   final String filePath;
 
   String get cacheKey => _tokenKey(filePath, pathSegments);
+
+  /// The token's path in the merged token tree, which is what a reference
+  /// names.
+  String get mergedPathKey => _canonicalTokenPathKey(pathSegments);
   String get canonicalPathKey => _canonicalTokenPathKey([
     setName,
     ...pathSegments,
@@ -274,36 +286,20 @@ _ResolverManifest _parseResolverManifest(
     );
   }
 
-  final setRefsByName = <String, String>{};
+  final setSourcesByName = <String, List<String>>{};
   for (final entry in sets.entries) {
     final setName = entry.key;
-    final setValue = entry.value;
     if (setName is! String) {
       throw FormatException(
         'Resolver set names must be strings.',
         manifestPath,
       );
     }
-    if (setValue is! Map || setValue[r'$ref'] is! String) {
-      throw FormatException(
-        'Resolver set "$setName" must define a string "\$ref".',
-        manifestPath,
-      );
-    }
-    final ref = (setValue[r'$ref'] as String).trim();
-    if (ref.isEmpty) {
-      throw FormatException(
-        'Resolver set "$setName" has an empty "\$ref".',
-        manifestPath,
-      );
-    }
-    if (ref.contains('#')) {
-      throw FormatException(
-        r'Resolver set "$ref" must point to a file without a JSON pointer.',
-        manifestPath,
-      );
-    }
-    setRefsByName[setName] = ref;
+    setSourcesByName[setName] = _parseSetSources(
+      entry.value,
+      setName: setName,
+      manifestPath: manifestPath,
+    );
   }
 
   final resolutionOrder = json['resolutionOrder'];
@@ -316,27 +312,150 @@ _ResolverManifest _parseResolverManifest(
 
   final parsedOrder = <String>[];
   for (final item in resolutionOrder) {
-    if (item is! String || item.trim().isEmpty) {
+    final name = _parseResolutionOrderEntry(item, manifestPath: manifestPath);
+    if (setSourcesByName.containsKey(name) == false) {
       throw FormatException(
-        'Resolver "resolutionOrder" entries must be non-empty strings.',
+        'Resolver "resolutionOrder" references unknown set "$name".',
         manifestPath,
       );
     }
-    if (setRefsByName.containsKey(item) == false) {
-      throw FormatException(
-        'Resolver "resolutionOrder" references unknown set "$item".',
-        manifestPath,
-      );
-    }
-    parsedOrder.add(item);
+    parsedOrder.add(name);
   }
 
   return _ResolverManifest(
     version: version,
-    setRefsByName: setRefsByName,
+    setSourcesByName: setSourcesByName,
     resolutionOrder: parsedOrder,
   );
 }
+
+/// Reads the token files a set draws from.
+///
+/// Accepts the 2025.10 shape (`{"sources": [{"$ref": "a.json"}, …]}`) as well
+/// as the shorthand a single `{"$ref": "a.json"}` that predates it.
+List<String> _parseSetSources(
+  Object? setValue, {
+  required String setName,
+  required String manifestPath,
+}) {
+  if (setValue is! Map) {
+    throw FormatException(
+      'Resolver set "$setName" must be an object.',
+      manifestPath,
+    );
+  }
+
+  final sources = setValue['sources'];
+  if (sources == null) {
+    final ref = setValue[r'$ref'];
+    if (ref is! String) {
+      throw FormatException(
+        'Resolver set "$setName" must define a "sources" array.',
+        manifestPath,
+      );
+    }
+    return [_parseSourceRef(ref, setName: setName, manifestPath: manifestPath)];
+  }
+
+  if (sources is! List || sources.isEmpty) {
+    throw FormatException(
+      'Resolver set "$setName" must define a non-empty "sources" array.',
+      manifestPath,
+    );
+  }
+
+  return [
+    for (final source in sources)
+      switch (source) {
+        {r'$ref': final String ref} => _parseSourceRef(
+          ref,
+          setName: setName,
+          manifestPath: manifestPath,
+        ),
+        // The spec also allows tokens declared inline in a source. figmage
+        // keys tokens by their file, so there is nowhere to hang those yet.
+        Map() =>
+          throw FormatException(
+            'Resolver set "$setName" declares tokens inline, which figmage '
+            'does not support yet. Move them into their own file and '
+            r'reference it with "$ref".',
+            manifestPath,
+          ),
+        _ =>
+          throw FormatException(
+            'Resolver set "$setName" has an invalid entry in "sources".',
+            manifestPath,
+          ),
+      },
+  ];
+}
+
+String _parseSourceRef(
+  String ref, {
+  required String setName,
+  required String manifestPath,
+}) {
+  final trimmed = ref.trim();
+  if (trimmed.isEmpty) {
+    throw FormatException(
+      'Resolver set "$setName" has an empty "\$ref".',
+      manifestPath,
+    );
+  }
+  if (trimmed.contains('#')) {
+    throw FormatException(
+      'Resolver set "$setName" must point at a file without a JSON pointer.',
+      manifestPath,
+    );
+  }
+  return trimmed;
+}
+
+/// Reads one `resolutionOrder` entry down to the set name it selects.
+///
+/// Accepts the 2025.10 pointer shape (`{"$ref": "#/sets/color"}`) as well as
+/// the bare set name that predates it.
+String _parseResolutionOrderEntry(
+  Object? item, {
+  required String manifestPath,
+}) {
+  if (item is String && item.trim().isNotEmpty) {
+    return item.trim();
+  }
+
+  if (item case {r'$ref': final String ref}) {
+    const setsPointer = '#/sets/';
+    if (ref.startsWith(setsPointer)) {
+      final name = _decodeJsonPointerSegment(
+        ref.substring(setsPointer.length).trim(),
+      );
+      if (name.isNotEmpty) {
+        return name;
+      }
+    }
+    if (ref.startsWith('#/modifiers/')) {
+      throw FormatException(
+        'Resolver "resolutionOrder" references modifier "$ref". figmage has '
+        'no modifier support yet — use figmage.yaml modes instead.',
+        manifestPath,
+      );
+    }
+    throw FormatException(
+      'Resolver "resolutionOrder" entry "$ref" must point at "#/sets/<name>".',
+      manifestPath,
+    );
+  }
+
+  throw FormatException(
+    'Resolver "resolutionOrder" entries must be a set name or a '
+    r'{"$ref": "#/sets/<name>"} object.',
+    manifestPath,
+  );
+}
+
+/// Undoes the RFC 6901 escapes so a set named `a/b` round-trips.
+String _decodeJsonPointerSegment(String segment) =>
+    segment.replaceAll('~1', '/').replaceAll('~0', '~');
 
 List<({String setName, String setPath})> _resolveOrderedSetPaths({
   required _ResolverManifest manifest,
@@ -346,19 +465,20 @@ List<({String setName, String setPath})> _resolveOrderedSetPaths({
   final seen = <String>{};
 
   for (final setName in manifest.resolutionOrder) {
-    final refPath = manifest.setRefsByName[setName]!;
-    final resolvedPath = p.normalize(
-      p.isAbsolute(refPath) ? refPath : p.join(resolverDirectory, refPath),
-    );
-
-    if (seen.contains(resolvedPath)) {
-      throw FormatException(
-        'Resolver contains ambiguous duplicate set file reference: '
-        '$resolvedPath',
+    for (final refPath in manifest.setSourcesByName[setName]!) {
+      final resolvedPath = p.normalize(
+        p.isAbsolute(refPath) ? refPath : p.join(resolverDirectory, refPath),
       );
+
+      if (seen.contains(resolvedPath)) {
+        throw FormatException(
+          'Resolver contains ambiguous duplicate set file reference: '
+          '$resolvedPath',
+        );
+      }
+      seen.add(resolvedPath);
+      result.add((setName: setName, setPath: resolvedPath));
     }
-    seen.add(resolvedPath);
-    result.add((setName: setName, setPath: resolvedPath));
   }
 
   return result;
@@ -782,28 +902,10 @@ _AliasTarget? _extractAliasTarget({
         id: aliasId,
       );
     }
-    if (matches.length > 1) {
-      final matchLocations =
-          matches
-              .map(
-                (match) =>
-                    '${_formatPath(match.pathSegments)} in ${match.filePath}',
-              )
-              .toList()
-            ..sort();
-      diagnostics.add(
-        'Ambiguous reference "$aliasId" at '
-        '${_formatPath(token.pathSegments)} in ${token.filePath}: '
-        'matches ${matches.length} tokens (${matchLocations.join('; ')}).',
-      );
-      return _AliasTarget(
-        key: _invalidAliasTargetKey(token, 'curly_ambiguous'),
-        id: aliasId,
-      );
-    }
-
+    // Sets later in the resolution order win, so a path defined more than once
+    // resolves to its last occurrence. Tokens are collected in that order.
     return _AliasTarget(
-      key: matches.single.cacheKey,
+      key: matches.last.cacheKey,
       id: aliasId,
     );
   }

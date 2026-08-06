@@ -490,6 +490,90 @@ void main() {
     );
 
     test(
+      'resolves references used for a single property of a composite value',
+      () async {
+        await _writeJsonFile(tempDir, 'font.json', {
+          'Value': {
+            'Family': {
+              'Scout Sans': {r'$type': 'text', r'$value': 'ScoutSansV4'},
+            },
+            'Size': {
+              'Body': {r'$type': 'number', r'$value': 40},
+            },
+          },
+        });
+        await _writeJsonFile(tempDir, 'typescale.json', {
+          'VUX': {
+            'Body 1': {
+              r'$type': 'typography',
+              r'$value': {
+                'fontFamily': '{Value.Family.Scout Sans}',
+                'fontSize': '{Value.Size.Body}',
+                'fontWeight': 400,
+                'letterSpacing': 0,
+                'lineHeight': 1.33,
+              },
+            },
+          },
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {
+            'Font': './font.json',
+            'Typescale': './typescale.json',
+          },
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+        final typography = tokens
+            .whereType<DesignToken<Typography>>()
+            .single
+            .valuesByModeName['']!
+            .resolveValue!;
+
+        expect(typography.fontFamily, 'ScoutSansV4');
+        expect(typography.fontSize, 40.0);
+        expect(diagnostics, isEmpty);
+      },
+    );
+
+    test(
+      'reports a composite property whose reference cannot be resolved',
+      () async {
+        await _writeJsonFile(tempDir, 'typescale.json', {
+          'VUX': {
+            'Body 1': {
+              r'$type': 'typography',
+              r'$value': {
+                'fontFamily': '{Value.Family.Missing}',
+                'fontSize': 40,
+              },
+            },
+          },
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'Typescale': './typescale.json'},
+        );
+
+        final diagnostics = <String>[];
+        await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+
+        expect(
+          diagnostics.join('\n'),
+          contains('Unresolved reference "{Value.Family.Missing}"'),
+        );
+      },
+    );
+
+    test(
       r'resolves cross-file references using $ref and JSON pointer',
       () async {
         await _writeJsonFile(

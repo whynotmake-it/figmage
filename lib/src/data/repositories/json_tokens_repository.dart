@@ -111,6 +111,88 @@ class FileJsonTokensRepository implements JsonTokensRepository {
     final aliasCache = <String, AliasOr<dynamic>>{};
     final aliasVisitStack = <String>{};
 
+    /// Resolves one property of a composite value.
+    ///
+    /// A composite token may reference another token per property rather than
+    /// for its value as a whole, so a typography token's `fontFamily` can be
+    /// `{Value.Family.Scout Sans}`. Those references are resolved against the
+    /// referenced token's own type.
+    Object? resolveCompositeProperty(Object? raw, _RawJsonToken owner) {
+      if (raw is! String) {
+        return raw;
+      }
+      final segments = _curlyAliasSegments(raw);
+      if (segments == null) {
+        return raw;
+      }
+
+      final where =
+          '${_formatPath(owner.pathSegments)} in ${owner.filePath}';
+      final matches = _matchesForAliasSegments(
+        segments,
+        from: owner,
+        tokensByCanonicalPath: tokensByCanonicalPath,
+      );
+      if (matches.isEmpty) {
+        diagnostics.add(
+          'Unresolved reference "{${segments.join('.')}}" at $where.',
+        );
+        throw const _UnresolvableComposite();
+      }
+
+      final target = matches.last;
+      AliasOr<Object?> resolve<T>(
+        T Function(Object?, _RawJsonToken) parseLiteral,
+      ) => _resolveValue<T>(
+        token: target,
+        expectedType: target.type,
+        parseLiteral: parseLiteral,
+        tokensByKey: tokensByKey,
+        tokensByCanonicalPath: tokensByCanonicalPath,
+        documentsByPath: documentsByPath,
+        resolverDirectory: resolverDir,
+        cache: aliasCache,
+        visitStack: aliasVisitStack,
+        diagnostics: diagnostics,
+      );
+
+      final resolved = switch (target.type) {
+        'text' => resolve<String>(_parseString),
+        'number' => resolve<double>(_parseNumber),
+        'color' => resolve<int>(_parseColor),
+        'boolean' => resolve<bool>(_parseBool),
+        _ => null,
+      };
+      if (resolved == null) {
+        diagnostics.add(
+          'Reference "{${segments.join('.')}}" at $where points at a '
+          '${target.type} token, which cannot be used inside a composite '
+          'value.',
+        );
+        throw const _UnresolvableComposite();
+      }
+      final literal = resolved.resolveValue;
+      if (literal == null) {
+        diagnostics.add(
+          'Reference "{${segments.join('.')}}" at $where could not be '
+          'resolved to a value.',
+        );
+        throw const _UnresolvableComposite();
+      }
+      return literal;
+    }
+
+    /// Substitutes any per-property references before the composite is parsed.
+    Object? resolveCompositeValue(Object? value, _RawJsonToken owner) {
+      if (value is! Map) {
+        return value;
+      }
+      return <String, dynamic>{
+        for (final entry in value.entries)
+          '${entry.key}': resolveCompositeProperty(entry.value, owner),
+      };
+    }
+
     final tokens = _buildTokens(
       tokens: rawTokens,
       modeGroupsByCollectionAndType: grouping.modeGroupsByCollectionAndType,
@@ -167,8 +249,11 @@ class FileJsonTokensRepository implements JsonTokensRepository {
       resolveTypography: (token) => _resolveValue<Typography>(
         token: token,
         expectedType: 'typography',
-        parseLiteral: (value, token) =>
-            _parseTypography(value, token, diagnostics),
+        parseLiteral: (value, token) => _parseTypography(
+          resolveCompositeValue(value, token),
+          token,
+          diagnostics,
+        ),
         tokensByKey: tokensByKey,
         tokensByCanonicalPath: tokensByCanonicalPath,
         documentsByPath: documentsByPath,
@@ -242,6 +327,16 @@ class _TokenAccumulator<T> {
   final String name;
   final String fullName;
   final Map<String, AliasOr<T>> valuesByModeName = {};
+}
+
+/// Raised when a property of a composite value references something that
+/// cannot be resolved.
+///
+/// Deliberately not a [FormatException]: those abort the whole run, whereas a
+/// composite with a dangling reference should just leave that one token
+/// unresolved.
+class _UnresolvableComposite implements Exception {
+  const _UnresolvableComposite();
 }
 
 class _AliasTarget {
@@ -880,17 +975,11 @@ _AliasTarget? _extractAliasTarget({
       );
     }
 
-    final globalAliasPath = _canonicalTokenPathKey(segments);
-    var matches =
-        tokensByCanonicalPath[globalAliasPath] ?? const <_RawJsonToken>[];
-    if (matches.isEmpty) {
-      final localAliasPath = _canonicalTokenPathKey([
-        token.setName,
-        ...segments,
-      ]);
-      matches =
-          tokensByCanonicalPath[localAliasPath] ?? const <_RawJsonToken>[];
-    }
+    final matches = _matchesForAliasSegments(
+      segments,
+      from: token,
+      tokensByCanonicalPath: tokensByCanonicalPath,
+    );
     final aliasId = '{${segments.join('.')}}';
     if (matches.isEmpty) {
       diagnostics.add(
@@ -1016,6 +1105,41 @@ _AliasTarget? _extractAliasTarget({
   }
 
   return null;
+}
+
+/// Splits `{a.b.c}` into its path segments, or returns null if [value] is not
+/// a curly reference.
+List<String>? _curlyAliasSegments(String value) {
+  final trimmed = value.trim();
+  if (_isCurlyAlias(trimmed) == false) {
+    return null;
+  }
+  return trimmed
+      .substring(1, trimmed.length - 1)
+      .split('.')
+      .map((segment) => segment.trim())
+      .where((segment) => segment.isNotEmpty)
+      .toList(growable: false);
+}
+
+/// Looks a reference up in the merged tree first, then inside the referring
+/// token's own set.
+List<_RawJsonToken> _matchesForAliasSegments(
+  List<String> segments, {
+  required _RawJsonToken from,
+  required Map<String, List<_RawJsonToken>> tokensByCanonicalPath,
+}) {
+  final merged =
+      tokensByCanonicalPath[_canonicalTokenPathKey(segments)] ??
+      const <_RawJsonToken>[];
+  if (merged.isNotEmpty) {
+    return merged;
+  }
+  return tokensByCanonicalPath[_canonicalTokenPathKey([
+        from.setName,
+        ...segments,
+      ])] ??
+      const <_RawJsonToken>[];
 }
 
 bool _isCurlyAlias(String value) =>

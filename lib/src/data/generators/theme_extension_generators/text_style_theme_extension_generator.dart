@@ -69,7 +69,7 @@ class TextStyleThemeExtensionGenerator
         },
       ),
       'letterSpacing': literal(typography.letterSpacing),
-      'height': literal(typography.height),
+      if (typography.height case final height?) 'height': literal(height),
       'decoration': refer('TextDecoration').property(
         switch (typography.decoration) {
           TextDecoration.none => 'none',

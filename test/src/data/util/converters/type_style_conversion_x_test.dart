@@ -70,7 +70,7 @@ void main() {
           expect(result.fontWeight, 400);
           expect(result.fontStyle, FontStyle.normal);
           expect(result.letterSpacing, 0);
-          expect(result.height, 1);
+          expect(result.height, isNull);
         },
       );
 
@@ -145,10 +145,10 @@ void main() {
     });
 
     group('convertLineHeight', () {
-      test('returns 1 if either are null', () async {
-        expect(TypeStyleConversionX.convertLineHeight(null, 10), 1);
-        expect(TypeStyleConversionX.convertLineHeight(10, null), 1);
-        expect(TypeStyleConversionX.convertLineHeight(null, null), 1);
+      test('returns null if either are null', () async {
+        expect(TypeStyleConversionX.convertLineHeight(null, 10), isNull);
+        expect(TypeStyleConversionX.convertLineHeight(10, null), isNull);
+        expect(TypeStyleConversionX.convertLineHeight(null, null), isNull);
       });
 
       test('returns relative height to font size', () async {

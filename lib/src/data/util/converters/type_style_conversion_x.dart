@@ -46,10 +46,14 @@ extension TypeStyleConversionX on TypeStyle {
 
   /// Converts the line height to the way Flutter expects it, relative to the
   /// font size.
+  ///
+  /// Returns `null` if the source has no explicit line height, which makes
+  /// Flutter fall back to the font's own metrics - the equivalent of Figma's
+  /// automatic line height.
   @visibleForTesting
-  static double convertLineHeight(num? lineHeight, num? fontSize) {
+  static double? convertLineHeight(num? lineHeight, num? fontSize) {
     if (lineHeight == null || fontSize == null) {
-      return 1;
+      return null;
     }
     return lineHeight / fontSize;
   }

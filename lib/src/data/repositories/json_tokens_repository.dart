@@ -1599,8 +1599,10 @@ Typography _parseTypography(
   final lineHeightValue = map.containsKey('lineHeight')
       ? map['lineHeight']
       : map['height'];
+  // No line height in the source means Figma's automatic line height, which
+  // Flutter expresses as a null height (use the font's own metrics).
   final lineHeight = lineHeightValue == null
-      ? 1.0
+      ? null
       : _parseLineHeight(
           lineHeightValue,
           token,

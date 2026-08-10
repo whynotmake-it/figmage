@@ -972,7 +972,7 @@ void main() {
       expect(light.fontSize, 16);
       expect(light.fontWeight, 463);
       expect(light.letterSpacing, 1.0);
-      expect(light.height, 1.0);
+      expect(light.height, isNull);
       expect(light.decoration, TextDecoration.underline);
 
       final dark = typographyToken.valuesByModeName['dark']!.resolveValue!;

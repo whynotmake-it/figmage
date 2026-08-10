@@ -19,12 +19,14 @@ void main() {
         fontFamily: 'Roboto',
         fontFamilyPostScriptName: 'Roboto',
         decoration: TextDecoration.underline,
+        height: 1,
       ),
       'textStyle2': Typography(
         fontSize: 24,
         fontFamily: 'Roboto',
         fontFamilyPostScriptName: 'Roboto',
         decoration: TextDecoration.lineThrough,
+        height: 1,
       ),
     },
     'mode2': {
@@ -34,6 +36,7 @@ void main() {
         fontFamilyPostScriptName: 'Roboto',
         fontWeight: 700,
         decoration: TextDecoration.underline,
+        height: 1,
       ),
       'textStyle2': null,
     },
@@ -138,6 +141,34 @@ void main() {
     final fontWeightCode = arguments['fontWeight']!.accept(emitter).toString();
 
     expect(fontWeightCode, 'const FontWeight(463)');
+  });
+
+  test('omits height when the typography has none', () {
+    final generator = TextStyleThemeExtensionGenerator(
+      className: 'MyTextStyles',
+      valuesByNameByMode: const {},
+      useGoogleFonts: false,
+      interfaces: [],
+    );
+
+    final withoutHeight = generator.getNamedArguments(
+      const Typography(
+        fontSize: 16,
+        fontFamily: 'Roboto',
+        fontFamilyPostScriptName: 'Roboto',
+      ),
+    );
+    final withHeight = generator.getNamedArguments(
+      const Typography(
+        fontSize: 16,
+        fontFamily: 'Roboto',
+        fontFamilyPostScriptName: 'Roboto',
+        height: 1.25,
+      ),
+    );
+
+    expect(withoutHeight.containsKey('height'), isFalse);
+    expect(withHeight['height']!.accept(emitter).toString(), '1.25');
   });
 }
 

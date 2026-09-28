@@ -1688,26 +1688,47 @@ double _parseDouble(
   );
 }
 
-double _parseLineHeight(
+/// Converts a line height, exported as Figma reports it, to Flutter's
+/// multiple of the font size.
+///
+/// A plain number (or `'Npx'`) is pixels, `'N%'` is a percentage of the font
+/// size, and `'AUTO'` means the font's own metrics, which Flutter expresses
+/// as a null height. A `{value, unit}` object is read by its unit.
+double? _parseLineHeight(
   Object? value,
   _RawJsonToken token, {
   required double fontSize,
 }) {
-  if (value is Map) {
-    final parsed = _parseDouble(
-      value['value'],
-      token,
-      fieldName: 'lineHeight',
-      allowValueWrapper: false,
-    );
-    return parsed / fontSize;
+  final (raw, unit) = switch (value) {
+    Map() => (value['value'], '${value['unit'] ?? ''}'.trim().toLowerCase()),
+    _ => (value, ''),
+  };
+  if (unit == 'auto') {
+    return null;
   }
-  return _parseDouble(
-    value,
+
+  double parse(Object? number) => _parseDouble(
+    number,
     token,
     fieldName: 'lineHeight',
-    allowValueWrapper: true,
+    allowValueWrapper: false,
   );
+
+  if (raw is String) {
+    final trimmed = raw.trim();
+    if (trimmed.toLowerCase() == 'auto') {
+      return null;
+    }
+    if (trimmed.endsWith('%')) {
+      return parse(trimmed.substring(0, trimmed.length - 1)) / 100;
+    }
+    if (trimmed.endsWith('px')) {
+      return parse(trimmed.substring(0, trimmed.length - 2)) / fontSize;
+    }
+  }
+
+  final number = parse(raw);
+  return unit == '%' || unit == 'percent' ? number / 100 : number / fontSize;
 }
 
 TextDecoration _parseDecoration(Object? value, _RawJsonToken token) {

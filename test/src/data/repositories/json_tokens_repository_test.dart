@@ -566,7 +566,7 @@ void main() {
                 'fontSize': '{Value.Size.Body}',
                 'fontWeight': 400,
                 'letterSpacing': 0,
-                'lineHeight': 1.33,
+                'lineHeight': 53,
               },
             },
           },
@@ -595,6 +595,54 @@ void main() {
         expect(diagnostics, isEmpty);
       },
     );
+
+    test('reads line heights as Figma reports them', () async {
+      Map<String, Object> style(Object lineHeight) => {
+        r'$type': 'typography',
+        r'$value': {
+          'fontFamily': 'Scout Sans',
+          'fontSize': 120,
+          'lineHeight': lineHeight,
+        },
+      };
+      await _writeJsonFile(tempDir, 'typescale.json', {
+        'Line Height': {
+          'Display': {r'$type': 'number', r'$value': 128},
+        },
+        'Styles': {
+          'Pixels': style(128),
+          'PixelString': style('128px'),
+          'Percent': style('120%'),
+          'Auto': style('AUTO'),
+          'Unit': style({'value': 150, 'unit': 'PERCENT'}),
+          'Reference': style('{Line Height.Display}'),
+        },
+      });
+      final resolverFile = await _writeResolver(
+        tempDir,
+        setRefs: {'Typescale': './typescale.json'},
+      );
+
+      final diagnostics = <String>[];
+      final tokens = await sut.getTokens(
+        paths: [resolverFile.path],
+        onDiagnostic: diagnostics.add,
+      );
+      double? heightOf(String name) => tokens
+          .whereType<DesignToken<Typography>>()
+          .singleWhere((token) => token.fullName.endsWith(name))
+          .valuesByModeName['']!
+          .resolveValue!
+          .height;
+
+      expect(heightOf('Pixels'), closeTo(128 / 120, 1e-9));
+      expect(heightOf('PixelString'), closeTo(128 / 120, 1e-9));
+      expect(heightOf('Percent'), closeTo(1.2, 1e-9));
+      expect(heightOf('Auto'), isNull);
+      expect(heightOf('Unit'), closeTo(1.5, 1e-9));
+      expect(heightOf('Reference'), closeTo(128 / 120, 1e-9));
+      expect(diagnostics, isEmpty);
+    });
 
     test(
       'reports a composite property whose reference cannot be resolved',

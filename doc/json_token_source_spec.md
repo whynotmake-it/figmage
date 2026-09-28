@@ -46,6 +46,10 @@ Token Parsing
   - `boolean` -> `bool`
   - `text` -> `String`
   - `typography` -> `Typography`
+- Typography `lineHeight` is read as Figma reports it: a plain number (or
+  `"Npx"`) is pixels and is divided by the font size, `"N%"` is a percentage,
+  `"AUTO"` or no value means the font's own metrics (a null height), and a
+  `{value, unit}` object is read by its unit.
 - Tokens of any other `$type` (for example `boxShadow`) and `color` tokens whose
   value is a CSS gradient are skipped with a diagnostic instead of failing the
   run.

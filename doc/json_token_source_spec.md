@@ -46,6 +46,9 @@ Token Parsing
   - `boolean` -> `bool`
   - `text` -> `String`
   - `typography` -> `Typography`
+- Tokens of any other `$type` (for example `boxShadow`) and `color` tokens whose
+  value is a CSS gradient are skipped with a diagnostic instead of failing the
+  run.
 - Mode inference remains path-based (same behavior as previous JSON mode):
   second segment can become mode when branch signatures match.
 

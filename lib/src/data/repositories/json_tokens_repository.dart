@@ -85,12 +85,25 @@ class FileJsonTokensRepository implements JsonTokensRepository {
       );
     }
 
+    final diagnostics = <String>[];
+    rawTokens.removeWhere((token) {
+      final reason = _skipReason(token);
+      if (reason == null) return false;
+      diagnostics.add(
+        'Skipping ${_formatPath(token.pathSegments)} in ${token.filePath}: '
+        '$reason',
+      );
+      return true;
+    });
+
     if (rawTokens.isEmpty) {
+      for (final message in diagnostics.toSet()) {
+        onDiagnostic?.call(message);
+      }
       return [];
     }
 
     final grouping = _detectModeGroups(rawTokens);
-    final diagnostics = <String>[];
 
     final tokensByKey = <String, _RawJsonToken>{
       for (final token in rawTokens) token.cacheKey: token,
@@ -126,8 +139,7 @@ class FileJsonTokensRepository implements JsonTokensRepository {
         return raw;
       }
 
-      final where =
-          '${_formatPath(owner.pathSegments)} in ${owner.filePath}';
+      final where = '${_formatPath(owner.pathSegments)} in ${owner.filePath}';
       final matches = _matchesForAliasSegments(
         segments,
         from: owner,
@@ -469,18 +481,16 @@ List<String> _parseSetSources(
         ),
         // The spec also allows tokens declared inline in a source. figmage
         // keys tokens by their file, so there is nowhere to hang those yet.
-        Map() =>
-          throw FormatException(
-            'Resolver set "$setName" declares tokens inline, which figmage '
-            'does not support yet. Move them into their own file and '
-            r'reference it with "$ref".',
-            manifestPath,
-          ),
-        _ =>
-          throw FormatException(
-            'Resolver set "$setName" has an invalid entry in "sources".',
-            manifestPath,
-          ),
+        Map() => throw FormatException(
+          'Resolver set "$setName" declares tokens inline, which figmage '
+          'does not support yet. Move them into their own file and '
+          r'reference it with "$ref".',
+          manifestPath,
+        ),
+        _ => throw FormatException(
+          'Resolver set "$setName" has an invalid entry in "sources".',
+          manifestPath,
+        ),
       },
   ];
 }
@@ -577,6 +587,36 @@ List<({String setName, String setPath})> _resolveOrderedSetPaths({
   }
 
   return result;
+}
+
+const _supportedTokenTypes = {
+  'color',
+  'number',
+  'boolean',
+  'text',
+  'typography',
+};
+
+final _cssGradientPattern = RegExp(
+  r'^\s*(repeating-)?(linear|radial|conic)-gradient\(',
+);
+
+/// Why a token cannot be generated, or null when it can.
+///
+/// Token files exported from a design tool mix in types figmage does not
+/// generate yet (shadows) and gradients stored as `color`. Those are skipped
+/// with a diagnostic instead of failing the whole run.
+String? _skipReason(_RawJsonToken token) {
+  if (_supportedTokenTypes.contains(token.type) == false) {
+    return 'token type "${token.type}" is not supported.';
+  }
+  final value = token.value;
+  if (token.type == 'color' &&
+      value is String &&
+      _cssGradientPattern.hasMatch(value)) {
+    return 'gradients are not supported.';
+  }
+  return null;
 }
 
 void _collectTokens({

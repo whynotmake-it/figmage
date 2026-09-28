@@ -172,6 +172,61 @@ void main() {
       expect(aliasToken.valuesByModeName[''], isA<Alias<int>>());
     });
 
+    test(
+      'skips gradients and unsupported token types with a diagnostic',
+      () async {
+        await _writeJsonFile(
+          tempDir,
+          'global.json',
+          {
+            'Harvest Gradient': {
+              r'$type': 'color',
+              r'$value': 'linear-gradient(90deg, #ff54320d 0%, #ff5432 100%)',
+            },
+            'Glow': {
+              r'$type': 'boxShadow',
+              r'$value': {
+                'color': '#a21300',
+                'type': 'dropShadow',
+                'x': 0,
+                'y': 0,
+                'blur': 10,
+                'spread': 0,
+              },
+            },
+            'Scout White': {
+              r'$type': 'color',
+              r'$value': '#ffffff',
+            },
+          },
+        );
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'global': './global.json'},
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+
+        expect(
+          tokens.map((token) => token.fullName),
+          [endsWith('Scout White')],
+        );
+        expect(diagnostics, hasLength(2));
+        expect(
+          diagnostics,
+          contains(contains('gradients are not supported')),
+        );
+        expect(
+          diagnostics,
+          contains(contains('token type "boxShadow" is not supported')),
+        );
+      },
+    );
+
     test('resolves curly aliases across resolver files', () async {
       await _writeJsonFile(
         tempDir,

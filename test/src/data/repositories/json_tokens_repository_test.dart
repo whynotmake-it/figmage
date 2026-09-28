@@ -227,6 +227,209 @@ void main() {
       },
     );
 
+    group('skipped tokens', () {
+      const gradient = 'linear-gradient(90deg, #ffffff 0%, #000000 100%)';
+      Map<String, Object?> color(String value) => {
+        r'$type': 'color',
+        r'$value': value,
+      };
+
+      test('do not change mode detection for their siblings', () async {
+        await _writeJsonFile(tempDir, 'theme.json', {
+          'Theme': {
+            'Light': {'Bg': color('#ffffff'), 'Hero': color(gradient)},
+            'Dark': {'Bg': color('#000000'), 'Hero': color('#111111')},
+          },
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'s': './theme.json'},
+        );
+
+        final tokens = await sut.getTokens(paths: [resolverFile.path]);
+
+        final byName = {for (final token in tokens) token.fullName: token};
+        expect(byName.keys, unorderedEquals(['s/Theme/Bg', 's/Theme/Hero']));
+        expect(
+          byName['s/Theme/Bg']!.valuesByModeName.keys,
+          unorderedEquals(['Light', 'Dark']),
+        );
+        expect(byName['s/Theme/Hero']!.valuesByModeName.keys, ['Dark']);
+      });
+
+      test(
+        'leave a reference unresolved when the winning definition is skipped',
+        () async {
+          await _writeJsonFile(tempDir, 'base.json', {
+            'Brand': {'Bg': color('#ffffff')},
+          });
+          await _writeJsonFile(tempDir, 'theme.json', {
+            'Brand': {'Bg': color(gradient)},
+            'Button': color('{Brand.Bg}'),
+          });
+          final resolverFile = await _writeResolver(
+            tempDir,
+            setRefs: {'base': './base.json', 'theme': './theme.json'},
+          );
+
+          final diagnostics = <String>[];
+          final tokens = await sut.getTokens(
+            paths: [resolverFile.path],
+            onDiagnostic: diagnostics.add,
+          );
+
+          final button = tokens.singleWhere(
+            (token) => token.fullName == 'theme/Button',
+          );
+          expect(button.valuesByModeName['']!.resolveValue, isNull);
+          expect(
+            diagnostics,
+            contains(
+              allOf(
+                contains('"{Brand.Bg}" at Button'),
+                contains('which is skipped: gradients are not supported'),
+              ),
+            ),
+          );
+        },
+      );
+
+      test('fail the run for unknown token types', () async {
+        await _writeJsonFile(tempDir, 'global.json', {
+          'Typo': {r'$type': 'colour', r'$value': '#ffffff'},
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'global': './global.json'},
+        );
+
+        await expectLater(
+          () => sut.getTokens(paths: [resolverFile.path]),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('Unsupported token type "colour"'),
+            ),
+          ),
+        );
+      });
+
+      test('cover shadow, gradient and motion types', () async {
+        const types = [
+          'boxShadow',
+          'shadow',
+          'gradient',
+          'cubicBezier',
+          'spring',
+          'duration',
+          'transition',
+        ];
+        await _writeJsonFile(tempDir, 'global.json', {
+          for (final type in types) type: {r'$type': type, r'$value': 0},
+          'Kept': color('#ffffff'),
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'global': './global.json'},
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+
+        expect(tokens.map((token) => token.fullName), ['global/Kept']);
+        for (final type in types) {
+          expect(
+            diagnostics,
+            contains(contains('token type "$type" is not supported')),
+          );
+        }
+      });
+
+      test('explain references to them precisely', () async {
+        await _writeJsonFile(tempDir, 'global.json', {
+          'Gradient': color(gradient),
+          'Glow': {
+            r'$type': 'boxShadow',
+            r'$value': {'color': '#a21300', 'blur': 10},
+          },
+          'FromGradient': color('{Gradient}'),
+          'FromShadow': color('{Glow}'),
+          'Body': {
+            r'$type': 'typography',
+            r'$value': {'fontFamily': '{Gradient}', 'fontSize': 16},
+          },
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'global': './global.json'},
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+
+        final byName = {for (final token in tokens) token.fullName: token};
+        expect(
+          byName['global/FromGradient']!.valuesByModeName['']!.resolveValue,
+          isNull,
+        );
+        expect(
+          byName['global/Body']!.valuesByModeName['']!.resolveValue,
+          isNull,
+        );
+        expect(
+          diagnostics,
+          containsAll([
+            allOf(
+              contains('"{Gradient}" at FromGradient'),
+              contains('references Gradient'),
+              contains('which is skipped: gradients are not supported'),
+            ),
+            allOf(
+              contains('"{Gradient}" at Body'),
+              contains('which is skipped: gradients are not supported'),
+            ),
+            allOf(
+              contains('Type mismatch for reference "{Glow}" at FromShadow'),
+              contains('expected color, got boxShadow'),
+            ),
+          ]),
+        );
+        expect(diagnostics, isNot(contains(contains('Unresolved reference'))));
+      });
+
+      test('detect gradients in any case and with vendor prefixes', () async {
+        await _writeJsonFile(tempDir, 'global.json', {
+          'Upper': color('Linear-Gradient(90deg, #fff 0%, #000 100%)'),
+          'Webkit': color('-webkit-linear-gradient(90deg, #fff 0%, #000 100%)'),
+          'Radial': color('  REPEATING-RADIAL-GRADIENT(#fff, #000)'),
+          'Kept': color('#ffffff'),
+        });
+        final resolverFile = await _writeResolver(
+          tempDir,
+          setRefs: {'global': './global.json'},
+        );
+
+        final diagnostics = <String>[];
+        final tokens = await sut.getTokens(
+          paths: [resolverFile.path],
+          onDiagnostic: diagnostics.add,
+        );
+
+        expect(tokens.map((token) => token.fullName), ['global/Kept']);
+        expect(
+          diagnostics.where((m) => m.contains('gradients are not supported')),
+          hasLength(3),
+        );
+      });
+    });
+
     test('resolves curly aliases across resolver files', () async {
       await _writeJsonFile(
         tempDir,

@@ -85,25 +85,25 @@ class FileJsonTokensRepository implements JsonTokensRepository {
       );
     }
 
-    final diagnostics = <String>[];
-    rawTokens.removeWhere((token) {
-      final reason = _skipReason(token);
-      if (reason == null) return false;
-      diagnostics.add(
-        'Skipping ${_formatPath(token.pathSegments)} in ${token.filePath}: '
-        '$reason',
-      );
-      return true;
-    });
-
     if (rawTokens.isEmpty) {
-      for (final message in diagnostics.toSet()) {
-        onDiagnostic?.call(message);
-      }
       return [];
     }
 
+    // Skipped tokens stay in the mode detection and the reference indexes: a
+    // gradient in one mode must not change how its siblings group, and a
+    // reference to a skipped token must not fall through to an earlier set.
     final grouping = _detectModeGroups(rawTokens);
+    final diagnostics = <String>[];
+    final skipReasons = <String, String>{};
+    for (final token in rawTokens) {
+      if (_skipReason(token) case final reason?) {
+        skipReasons[token.cacheKey] = reason;
+        diagnostics.add(
+          'Skipping ${_formatPath(token.pathSegments)} in ${token.filePath}: '
+          '$reason',
+        );
+      }
+    }
 
     final tokensByKey = <String, _RawJsonToken>{
       for (final token in rawTokens) token.cacheKey: token,
@@ -155,18 +155,32 @@ class FileJsonTokensRepository implements JsonTokensRepository {
       final target = matches.last;
       AliasOr<Object?> resolve<T>(
         T Function(Object?, _RawJsonToken) parseLiteral,
-      ) => _resolveValue<T>(
-        token: target,
-        expectedType: target.type,
-        parseLiteral: parseLiteral,
-        tokensByKey: tokensByKey,
-        tokensByCanonicalPath: tokensByCanonicalPath,
-        documentsByPath: documentsByPath,
-        resolverDirectory: resolverDir,
-        cache: aliasCache,
-        visitStack: aliasVisitStack,
-        diagnostics: diagnostics,
-      );
+      ) {
+        if (skipReasons[target.cacheKey] case final reason?) {
+          diagnostics.add(
+            _skippedReferenceMessage(
+              '{${segments.join('.')}}',
+              where: where,
+              target: target,
+              reason: reason,
+            ),
+          );
+          throw const _UnresolvableComposite();
+        }
+        return _resolveValue<T>(
+          token: target,
+          expectedType: target.type,
+          parseLiteral: parseLiteral,
+          tokensByKey: tokensByKey,
+          tokensByCanonicalPath: tokensByCanonicalPath,
+          documentsByPath: documentsByPath,
+          resolverDirectory: resolverDir,
+          cache: aliasCache,
+          visitStack: aliasVisitStack,
+          diagnostics: diagnostics,
+          skipReasons: skipReasons,
+        );
+      }
 
       final resolved = switch (target.type) {
         'text' => resolve<String>(_parseString),
@@ -206,7 +220,10 @@ class FileJsonTokensRepository implements JsonTokensRepository {
     }
 
     final tokens = _buildTokens(
-      tokens: rawTokens,
+      tokens: [
+        for (final token in rawTokens)
+          if (skipReasons.containsKey(token.cacheKey) == false) token,
+      ],
       modeGroupsByCollectionAndType: grouping.modeGroupsByCollectionAndType,
       branchPrefixedBranchesByCollectionAndType:
           grouping.branchPrefixedBranchesByCollectionAndType,
@@ -221,6 +238,7 @@ class FileJsonTokensRepository implements JsonTokensRepository {
         cache: aliasCache,
         visitStack: aliasVisitStack,
         diagnostics: diagnostics,
+        skipReasons: skipReasons,
       ),
       resolveNumber: (token) => _resolveValue<double>(
         token: token,
@@ -233,6 +251,7 @@ class FileJsonTokensRepository implements JsonTokensRepository {
         cache: aliasCache,
         visitStack: aliasVisitStack,
         diagnostics: diagnostics,
+        skipReasons: skipReasons,
       ),
       resolveBool: (token) => _resolveValue<bool>(
         token: token,
@@ -245,6 +264,7 @@ class FileJsonTokensRepository implements JsonTokensRepository {
         cache: aliasCache,
         visitStack: aliasVisitStack,
         diagnostics: diagnostics,
+        skipReasons: skipReasons,
       ),
       resolveText: (token) => _resolveValue<String>(
         token: token,
@@ -257,6 +277,7 @@ class FileJsonTokensRepository implements JsonTokensRepository {
         cache: aliasCache,
         visitStack: aliasVisitStack,
         diagnostics: diagnostics,
+        skipReasons: skipReasons,
       ),
       resolveTypography: (token) => _resolveValue<Typography>(
         token: token,
@@ -273,6 +294,7 @@ class FileJsonTokensRepository implements JsonTokensRepository {
         cache: aliasCache,
         visitStack: aliasVisitStack,
         diagnostics: diagnostics,
+        skipReasons: skipReasons,
       ),
     );
 
@@ -589,25 +611,33 @@ List<({String setName, String setPath})> _resolveOrderedSetPaths({
   return result;
 }
 
-const _supportedTokenTypes = {
-  'color',
-  'number',
-  'boolean',
-  'text',
-  'typography',
+/// Types design tools export that figmage does not generate yet: shadows,
+/// gradients and motion.
+///
+/// Any other type it does not generate still fails the run, so a typo in a
+/// `\$type` is not silently dropped.
+const _skippedTokenTypes = {
+  'boxShadow',
+  'shadow',
+  'gradient',
+  'cubicBezier',
+  'spring',
+  'duration',
+  'transition',
 };
 
 final _cssGradientPattern = RegExp(
-  r'^\s*(repeating-)?(linear|radial|conic)-gradient\(',
+  r'^\s*(-[a-z]+-)?(repeating-)?(linear|radial|conic)-gradient\(',
+  caseSensitive: false,
 );
 
-/// Why a token cannot be generated, or null when it can.
+/// Why a token is not generated, or null when it is.
 ///
 /// Token files exported from a design tool mix in types figmage does not
-/// generate yet (shadows) and gradients stored as `color`. Those are skipped
-/// with a diagnostic instead of failing the whole run.
+/// generate yet and gradients stored as `color`. Those are skipped with a
+/// diagnostic instead of failing the whole run.
 String? _skipReason(_RawJsonToken token) {
-  if (_supportedTokenTypes.contains(token.type) == false) {
+  if (_skippedTokenTypes.contains(token.type)) {
     return 'token type "${token.type}" is not supported.';
   }
   final value = token.value;
@@ -618,6 +648,16 @@ String? _skipReason(_RawJsonToken token) {
   }
   return null;
 }
+
+String _skippedReferenceMessage(
+  String referenceId, {
+  required String where,
+  required _RawJsonToken target,
+  required String reason,
+}) =>
+    'Reference "$referenceId" at $where references '
+    '${_formatPath(target.pathSegments)} in ${target.filePath}, which is '
+    'skipped: $reason';
 
 void _collectTokens({
   required Object? node,
@@ -895,6 +935,7 @@ AliasOr<T> _resolveValue<T>({
   required Map<String, AliasOr<dynamic>> cache,
   required Set<String> visitStack,
   required List<String> diagnostics,
+  required Map<String, String> skipReasons,
 }) {
   final tokenKey = token.cacheKey;
 
@@ -941,6 +982,16 @@ AliasOr<T> _resolveValue<T>({
         'expected $expectedType, got ${targetToken.type}.',
       );
       result = AliasOr<T>.unresolved(id: aliasTarget.id);
+    } else if (skipReasons[targetToken.cacheKey] case final reason?) {
+      diagnostics.add(
+        _skippedReferenceMessage(
+          aliasTarget.id,
+          where: '${_formatPath(token.pathSegments)} in ${token.filePath}',
+          target: targetToken,
+          reason: reason,
+        ),
+      );
+      result = AliasOr<T>.unresolved(id: aliasTarget.id);
     } else {
       final targetResolved = _resolveValue<T>(
         token: targetToken,
@@ -953,6 +1004,7 @@ AliasOr<T> _resolveValue<T>({
         cache: cache,
         visitStack: visitStack,
         diagnostics: diagnostics,
+        skipReasons: skipReasons,
       );
       result = AliasOr<T>.alias(
         id: aliasTarget.id,

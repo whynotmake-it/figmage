@@ -50,9 +50,22 @@ Token Parsing
   `"Npx"`) is pixels and is divided by the font size, `"N%"` is a percentage,
   `"AUTO"` or no value means the font's own metrics (a null height), and a
   `{value, unit}` object is read by its unit.
-- Tokens of any other `$type` (for example `boxShadow`) and `color` tokens whose
-  value is a CSS gradient are skipped with a diagnostic instead of failing the
-  run.
+- Some tokens that design tools export are skipped with a diagnostic instead of
+  failing the run:
+  - tokens of `$type` `boxShadow`, `shadow`, `gradient`, `cubicBezier`,
+    `spring`, `duration` or `transition`
+  - `color` tokens whose value is a CSS gradient (`linear-`, `radial-` or
+    `conic-gradient(`, optionally `repeating-`, in any case and with or without
+    a vendor prefix such as `-webkit-`)
+- Any other `$type` fails the run, so a typo such as `colour` is never
+  silently dropped.
+- Skipped tokens still count for mode inference and reference lookup:
+  - A token skipped in only some modes keeps its other modes and has no value
+    in the skipped ones.
+  - A reference whose target is skipped (including a path whose last
+    definition in resolution order is skipped) stays unresolved with a
+    diagnostic that names the skipped target and why. It never falls back to
+    an earlier set's value.
 - Mode inference remains path-based (same behavior as previous JSON mode):
   second segment can become mode when branch signatures match.
 
@@ -90,6 +103,7 @@ This includes:
 - invalid pointer
 - target not a token object
 - type mismatch
+- skipped target
 - cyclic references
 - malformed alias/ref syntax
 

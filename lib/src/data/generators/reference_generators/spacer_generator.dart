@@ -22,8 +22,9 @@ class SpacerGenerator extends ReferenceThemeClassGenerator {
     required String valueFieldName,
     required bool isNullable,
   }) {
-    final reference =
-        isNullable ? _sizedBoxReference.toNullable : _sizedBoxReference;
+    final reference = isNullable
+        ? _sizedBoxReference.toNullable
+        : _sizedBoxReference;
     return [
       Method(
         (m) => m

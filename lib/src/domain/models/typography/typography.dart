@@ -14,7 +14,7 @@ enum TextDecoration {
   underline,
 
   /// An overline decoration
-  overline
+  overline,
 }
 
 /// Whether to slant the glyphs in the font

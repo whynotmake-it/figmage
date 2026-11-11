@@ -16,8 +16,8 @@ import 'package:riverpod/riverpod.dart';
 /// Provides the [GenerationNotifier] state
 final generationStateProvider = AsyncNotifierProvider.autoDispose
     .family<GenerationNotifier, ExitCode, ArgResults>(
-  GenerationNotifier.new,
-);
+      GenerationNotifier.new,
+    );
 
 /// The notifier for the forge command
 class GenerationNotifier
@@ -57,8 +57,9 @@ class GenerationNotifier
       generatedPackageProvider(settings).future,
     );
 
-    final generatorsByFiles =
-        await ref.watch(generatorsProvider(settings).future);
+    final generatorsByFiles = await ref.watch(
+      generatorsProvider(settings).future,
+    );
 
     final codeByFile = ref.watch(librariesProvider(generatorsByFiles));
 

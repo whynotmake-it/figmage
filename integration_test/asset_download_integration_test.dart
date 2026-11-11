@@ -74,8 +74,9 @@ assets:
           'icon_two.png',
         ];
 
-        final assetFiles =
-            assetsDir.listSync().map((f) => f.path.split('/').last);
+        final assetFiles = assetsDir.listSync().map(
+          (f) => f.path.split('/').last,
+        );
         for (final expectedFile in expectedFiles) {
           expect(
             assetFiles.contains(expectedFile),

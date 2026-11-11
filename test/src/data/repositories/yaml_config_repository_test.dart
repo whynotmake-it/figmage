@@ -45,8 +45,9 @@ void main() {
 
       test('defaults to ./figmage.yaml and logs path', () async {
         sut.readConfigFromFile();
-        verify(() => logger.info("Reading config from ./figmage.yaml"))
-            .called(1);
+        verify(
+          () => logger.info("Reading config from ./figmage.yaml"),
+        ).called(1);
       });
 
       test('checks if file exists and returns default config if not', () async {

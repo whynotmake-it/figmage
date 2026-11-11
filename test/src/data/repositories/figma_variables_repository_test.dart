@@ -2,7 +2,8 @@ import 'package:figma/figma.dart';
 import 'package:figmage/src/data/repositories/figma_variables_repository.dart';
 import 'package:figmage/src/domain/models/variable/alias_or/alias_or.dart';
 import 'package:figmage/src/domain/models/variable/variable.dart';
-import 'package:figmage/src/domain/models/variable/variable_type.dart' as domain;
+import 'package:figmage/src/domain/models/variable/variable_type.dart'
+    as domain;
 
 import 'package:test/test.dart';
 

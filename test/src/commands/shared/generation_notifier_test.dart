@@ -71,8 +71,9 @@ void main() {
     });
 
     test('returns success Exit Code', () async {
-      final result =
-          await container.read(generationStateProvider(argResults).future);
+      final result = await container.read(
+        generationStateProvider(argResults).future,
+      );
 
       expect(result, ExitCode.success);
     });

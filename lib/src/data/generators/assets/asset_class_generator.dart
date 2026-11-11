@@ -81,8 +81,9 @@ class AssetClassGenerator implements ThemeClassGenerator {
                     ..type = MethodType.getter
                     ..returns = refer('AssetImage')
                     ..lambda = true
-                    ..body =
-                        Code("AssetImage($assetName, package: '$packageName')"),
+                    ..body = Code(
+                      "AssetImage($assetName, package: '$packageName')",
+                    ),
                 );
               });
             }),

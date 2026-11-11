@@ -34,28 +34,32 @@ void main() {
 
     group('settingsProvider', () {
       test('returns token from argResults', () async {
-        final result =
-            await container.read(settingsProvider(argResults).future);
+        final result = await container.read(
+          settingsProvider(argResults).future,
+        );
         expect(result.token, "arg_token");
       });
 
       test('prefers fileId from argResults', () async {
-        final result =
-            await container.read(settingsProvider(argResults).future);
+        final result = await container.read(
+          settingsProvider(argResults).future,
+        );
         expect(result.fileId, "arg_fileId");
       });
 
       test('takes fileId from config if not in args', () async {
         when(() => argResults['fileId']).thenReturn(null);
         when(() => argResults.wasParsed('fileId')).thenReturn(false);
-        final result =
-            await container.read(settingsProvider(argResults).future);
+        final result = await container.read(
+          settingsProvider(argResults).future,
+        );
         expect(result.fileId, config.fileId);
       });
 
       test('returns path from argResults if parsed', () async {
-        final result =
-            await container.read(settingsProvider(argResults).future);
+        final result = await container.read(
+          settingsProvider(argResults).future,
+        );
         expect(result.path, "arg_path");
       });
 
@@ -95,32 +99,34 @@ void main() {
         when(() => argResults.wasParsed('token')).thenReturn(false);
         when(() => argResults.wasParsed('fileId')).thenReturn(false);
 
-        final result =
-            await container.read(settingsProvider(argResults).future);
+        final result = await container.read(
+          settingsProvider(argResults).future,
+        );
         expect(result.fileId, isNull);
         expect(result.token, isNull);
       });
 
-      test('throws ArgumentError if fileId is missing and no json paths',
-          () async {
-        const emptyConfig = Config(packageName: "packageName");
-        container = createContainer(
-          overrides: [
-            configProvider.overrideWith((ref, _) => emptyConfig),
-          ],
-        );
-        when(() => argResults['token']).thenReturn(null);
-        when(() => argResults['fileId']).thenReturn(null);
-        when(() => argResults.wasParsed('token')).thenReturn(false);
-        when(() => argResults.wasParsed('fileId')).thenReturn(false);
-        await expectLater(
-          () => container.read(settingsProvider(argResults).future),
-          throwsA(
-            isA<ArgumentError>().having((p0) => p0.name, 'name', 'fileId'),
-          ),
-        );
-      });
-
+      test(
+        'throws ArgumentError if fileId is missing and no json paths',
+        () async {
+          const emptyConfig = Config(packageName: "packageName");
+          container = createContainer(
+            overrides: [
+              configProvider.overrideWith((ref, _) => emptyConfig),
+            ],
+          );
+          when(() => argResults['token']).thenReturn(null);
+          when(() => argResults['fileId']).thenReturn(null);
+          when(() => argResults.wasParsed('token')).thenReturn(false);
+          when(() => argResults.wasParsed('fileId')).thenReturn(false);
+          await expectLater(
+            () => container.read(settingsProvider(argResults).future),
+            throwsA(
+              isA<ArgumentError>().having((p0) => p0.name, 'name', 'fileId'),
+            ),
+          );
+        },
+      );
     });
   });
 }

@@ -70,8 +70,8 @@ class YamlConfigRepository implements ConfigRepository {
     return switch (loadYaml(yamlString)) {
       final YamlMap yamlMap => yamlMap,
       _ => throw FormatException(
-          'Config file $file is not a valid YAML file.',
-        ),
+        'Config file $file is not a valid YAML file.',
+      ),
     };
   }
 }

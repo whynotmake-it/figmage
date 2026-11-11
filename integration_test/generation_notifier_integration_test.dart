@@ -79,8 +79,9 @@ void main() {
             ),
           ];
           final argResults = runner.parse(args).command!;
-          final settings =
-              await container.read(settingsProvider(argResults).future);
+          final settings = await container.read(
+            settingsProvider(argResults).future,
+          );
           final styles = await container.read(stylesProvider(settings).future);
 
           expect(styles, hasLength(7));
@@ -94,8 +95,9 @@ void main() {
           await runner.run(args);
 
           final argResults = runner.parse(args).command!;
-          final settings =
-              await container.read(settingsProvider(argResults).future);
+          final settings = await container.read(
+            settingsProvider(argResults).future,
+          );
           final styles = await container.read(stylesProvider(settings).future);
 
           expect(
@@ -217,8 +219,9 @@ void main() {
         );
 
         verify(
-          () => mockLogger
-              .progress("Creating library form 2 generation results..."),
+          () => mockLogger.progress(
+            "Creating library form 2 generation results...",
+          ),
         );
 
         verify(
@@ -236,14 +239,14 @@ void main() {
 
         verifyInOrder([
           () => mockProgress.update(
-                'Running pub get in "${testDirectory.path}"',
-              ),
+            'Running pub get in "${testDirectory.path}"',
+          ),
           () => mockProgress.update(
-                'Running dart format in "${testDirectory.path}"',
-              ),
+            'Running dart format in "${testDirectory.path}"',
+          ),
           () => mockProgress.update(
-                'Running dart fix in "${testDirectory.path}"',
-              ),
+            'Running dart fix in "${testDirectory.path}"',
+          ),
         ]);
       });
 

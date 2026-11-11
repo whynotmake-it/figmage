@@ -21,13 +21,15 @@ class ForgeCommand extends Command<int> {
       ..addOption(
         "path",
         abbr: "p",
-        help: "The ouptut path for the generated package, if not provided, "
+        help:
+            "The ouptut path for the generated package, if not provided, "
             "the current directory will be used.",
       )
       ..addOption(
         "fileId",
         abbr: "f",
-        help: "Your figma file ID, needs to be either given here, "
+        help:
+            "Your figma file ID, needs to be either given here, "
             "or in the figmage.yaml",
       );
   }
@@ -43,8 +45,9 @@ class ForgeCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final exitCode =
-        await _container.read(generationStateProvider(argResults!).future);
+    final exitCode = await _container.read(
+      generationStateProvider(argResults!).future,
+    );
     return exitCode.code;
   }
 }

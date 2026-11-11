@@ -40,7 +40,7 @@ void main() {
       final result = sut.generate();
       final emitter = DartEmitter(allocator: Allocator());
       expect(result, equalsDart(_expectedFile, emitter));
-  });
+    });
 
     test('generate keeps duplicate style names by suffixing', () async {
       sut = TypographyFileGenerator(

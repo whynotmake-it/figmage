@@ -5,11 +5,12 @@ import 'package:figmage/src/domain/repositories/post_generation_repository.dart'
 import 'package:mason_logger/mason_logger.dart';
 
 /// A function that runs a process, like [Process.run].
-typedef ProcessRunner = Future<ProcessResult> Function(
-  String command,
-  List<String> args, {
-  String? workingDirectory,
-});
+typedef ProcessRunner =
+    Future<ProcessResult> Function(
+      String command,
+      List<String> args, {
+      String? workingDirectory,
+    });
 
 /// {@template dart_post_generation_repository}
 /// A post generation repository that runs maintenance tasks on the generated
@@ -37,8 +38,9 @@ class DartPostGenerationRepository implements PostGenerationRepository {
     Iterable<File> files, {
     Progress? progress,
   }) async {
-    final pubspecYaml = files
-        .firstWhereOrNull((element) => element.path.endsWith('pubspec.yaml'));
+    final pubspecYaml = files.firstWhereOrNull(
+      (element) => element.path.endsWith('pubspec.yaml'),
+    );
 
     if (pubspecYaml == null) {
       progress?.fail("No pubspec.yaml found in generated files");

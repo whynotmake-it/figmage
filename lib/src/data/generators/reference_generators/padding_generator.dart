@@ -15,8 +15,10 @@ class PaddingGenerator extends ReferenceThemeClassGenerator {
     super.buildContextExtensionNullable = false,
   });
 
-  final _edgeInsetsReference =
-      refer('EdgeInsets', 'package:flutter/painting.dart');
+  final _edgeInsetsReference = refer(
+    'EdgeInsets',
+    'package:flutter/painting.dart',
+  );
 
   @override
   List<Method> buildGetters({
@@ -57,31 +59,31 @@ class PaddingGenerator extends ReferenceThemeClassGenerator {
         : refer('$fromClassField.$fieldName');
     final namedArgument = switch (type) {
       _EdgeInsetsType.left => {
-          'left': fieldReference,
-        },
+        'left': fieldReference,
+      },
       _EdgeInsetsType.top => {
-          'top': fieldReference,
-        },
+        'top': fieldReference,
+      },
       _EdgeInsetsType.right => {
-          'right': fieldReference,
-        },
+        'right': fieldReference,
+      },
       _EdgeInsetsType.bottom => {
-          'bottom': fieldReference,
-        },
+        'bottom': fieldReference,
+      },
       _EdgeInsetsType.vertical => {
-          'top': fieldReference,
-          'bottom': fieldReference,
-        },
+        'top': fieldReference,
+        'bottom': fieldReference,
+      },
       _EdgeInsetsType.horizontal => {
-          'left': fieldReference,
-          'right': fieldReference,
-        },
+        'left': fieldReference,
+        'right': fieldReference,
+      },
       _EdgeInsetsType.all => {
-          'left': fieldReference,
-          'top': fieldReference,
-          'right': fieldReference,
-          'bottom': fieldReference,
-        },
+        'left': fieldReference,
+        'top': fieldReference,
+        'right': fieldReference,
+        'bottom': fieldReference,
+      },
     };
     if (isNullable == false) {
       return _edgeInsetsReference.newInstanceNamed(

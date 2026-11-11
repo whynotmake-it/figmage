@@ -4,8 +4,9 @@ import 'package:figmage/src/data/repositories/dart_code_file_writer_repository.d
 import 'package:riverpod/riverpod.dart';
 
 /// A provider for a [FileWriterRepository] that writes code to files.
-final fileWriterRepositoryProvider =
-    Provider<FileWriterRepository>((ref) => DartCodeFileWriterRepository());
+final fileWriterRepositoryProvider = Provider<FileWriterRepository>(
+  (ref) => DartCodeFileWriterRepository(),
+);
 
 /// A repository that can write a collection of files to disk.
 abstract interface class FileWriterRepository {

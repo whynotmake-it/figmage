@@ -5,8 +5,9 @@ import 'package:figmage/src/domain/models/config/config.dart';
 import 'package:riverpod/riverpod.dart';
 
 /// A provider for an [AssetsRepository] that fetches assets from Figma.
-final assetsRepositoryProvider =
-    Provider<AssetsRepository>((ref) => FigmaAssetsRepository());
+final assetsRepositoryProvider = Provider<AssetsRepository>(
+  (ref) => FigmaAssetsRepository(),
+);
 
 /// {@template assets_repository}
 /// A repository for fetching and saving assets from Figma.
@@ -47,7 +48,7 @@ sealed class AssetsException implements Exception {
 class InvalidParameterAssetsException extends AssetsException {
   /// {@macro invalid_parameter_assets_exception}
   const InvalidParameterAssetsException([String? message])
-      : message = message ?? 'Invalid parameter in the request.';
+    : message = message ?? 'Invalid parameter in the request.';
 
   @override
   final String message;
@@ -59,9 +60,10 @@ class InvalidParameterAssetsException extends AssetsException {
 class UnauthorizedAssetsException extends AssetsException {
   /// {@macro unauthorized_assets_exception}
   const UnauthorizedAssetsException([String? message])
-      : message = message ??
-            'Unauthorized. Make sure you have a valid access token '
-                'that can access the file.';
+    : message =
+          message ??
+          'Unauthorized. Make sure you have a valid access token '
+              'that can access the file.';
 
   @override
   final String message;
@@ -73,7 +75,7 @@ class UnauthorizedAssetsException extends AssetsException {
 class FileNotFoundAssetsException extends AssetsException {
   /// {@macro file_not_found_assets_exception}
   const FileNotFoundAssetsException([String? message])
-      : message = message ?? 'The specified file was not found.';
+    : message = message ?? 'The specified file was not found.';
 
   @override
   final String message;
@@ -85,7 +87,7 @@ class FileNotFoundAssetsException extends AssetsException {
 class RenderingAssetsException extends AssetsException {
   /// {@macro rendering_assets_exception}
   const RenderingAssetsException([String? message])
-      : message = message ?? 'Unexpected rendering error occurred.';
+    : message = message ?? 'Unexpected rendering error occurred.';
 
   @override
   final String message;
@@ -98,7 +100,7 @@ class RenderingAssetsException extends AssetsException {
 class UnknownAssetsException extends AssetsException {
   /// {@macro unknown_assets_exception}
   const UnknownAssetsException(String? message)
-      : message = message ?? 'Unknown error happened during asset fetching.';
+    : message = message ?? 'Unknown error happened during asset fetching.';
 
   @override
   final String message;

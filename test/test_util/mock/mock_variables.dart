@@ -157,7 +157,6 @@ final mockVariableEmptyCollection = BoolVariable(
   },
 );
 
-
 final mockColorVariableDeleted = ColorVariable(
   id: "color_id_deleted",
   name: "deleted/color",

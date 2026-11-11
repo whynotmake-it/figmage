@@ -35,7 +35,8 @@ extension TypeStyleConversionX on TypeStyle {
     final rounded = weight.round();
     final clamped = rounded.clamp(_minFontWeight, _maxFontWeight);
     if (clamped != rounded) {
-      final msg = 'Clamped fontWeight from $weight to $clamped. '
+      final msg =
+          'Clamped fontWeight from $weight to $clamped. '
           'Valid range is $_minFontWeight..$_maxFontWeight';
       onDiagnostic?.call(
         diagnosticContext != null ? '$msg at $diagnosticContext.' : '$msg.',

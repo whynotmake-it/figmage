@@ -62,6 +62,6 @@ enum TokenFileType {
 
   /// Gets the class name for the file type.
   String get className => switch (filename.split(".").first.trim()) {
-        final name => name[0].toUpperCase() + name.substring(1),
-      };
+    final name => name[0].toUpperCase() + name.substring(1),
+  };
 }

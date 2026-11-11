@@ -35,10 +35,10 @@ class JsonToken<T> with EquatableMixin implements DesignToken<T> {
 
   @override
   List<Object?> get props => [
-        name,
-        fullName,
-        collectionName,
-        collectionId,
-        valuesByModeName,
-      ];
+    name,
+    fullName,
+    collectionName,
+    collectionId,
+    valuesByModeName,
+  ];
 }

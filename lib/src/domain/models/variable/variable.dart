@@ -82,31 +82,31 @@ sealed class Variable<T> with EquatableMixin implements DesignToken<T> {
 
   @override
   Map<String, AliasOr<T>> get valuesByModeName => valuesByModeId.map(
-        (key, value) => MapEntry(collectionModeNamesById[key]!, value),
-      );
+    (key, value) => MapEntry(collectionModeNamesById[key]!, value),
+  );
 
   @override
   String get fullName => switch (variableCollectionName) {
-        "" => name,
-        _ => "$variableCollectionName/$name",
-      };
+    "" => name,
+    _ => "$variableCollectionName/$name",
+  };
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        remote,
-        key,
-        variableCollectionId,
-        variableCollectionName,
-        resolvedType,
-        description,
-        hiddenFromPublishing,
-        scopes,
-        codeSyntax,
-        collectionModeNamesById,
-        deletedButReferenced,
-      ];
+    id,
+    name,
+    remote,
+    key,
+    variableCollectionId,
+    variableCollectionName,
+    resolvedType,
+    description,
+    hiddenFromPublishing,
+    scopes,
+    codeSyntax,
+    collectionModeNamesById,
+    deletedButReferenced,
+  ];
 
   @override
   bool? get stringify => true;

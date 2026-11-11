@@ -4,10 +4,13 @@ import 'package:figma/figma.dart';
 enum VariableType {
   /// String variable type.
   string,
+
   /// Float/number variable type.
   float,
+
   /// Color variable type.
   color,
+
   /// Boolean variable type.
   boolean,
 }

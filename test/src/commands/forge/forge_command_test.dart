@@ -68,10 +68,12 @@ void main() {
       container = createContainer(
         overrides: [
           loggerProvider.overrideWith((ref) => logger),
-          variablesRepositoryProvider
-              .overrideWith((ref) => figmaVariablesRepository),
-          figmagePackageGeneratorProvider
-              .overrideWith((ref) => figmagePackageGenerator),
+          variablesRepositoryProvider.overrideWith(
+            (ref) => figmaVariablesRepository,
+          ),
+          figmagePackageGeneratorProvider.overrideWith(
+            (ref) => figmagePackageGenerator,
+          ),
         ],
       );
 
@@ -104,17 +106,19 @@ void main() {
       when(() => logger.progress(any())).thenReturn(progress);
     });
 
-    test('tells user how to use command when wrong arguments provided',
-        () async {
-      final exitCode = await commandRunner.run(['forge', '-x']);
-      verify(
-        () => logger.err('Could not find an option or flag "-x".'),
-      ).called(1);
-      verify(() => logger.info('')).called(1);
-      final infoLog = verify(() => logger.info(captureAny())).captured.first;
-      expect(infoLog, usage);
-      expect(exitCode, equals(ExitCode.usage.code));
-    });
+    test(
+      'tells user how to use command when wrong arguments provided',
+      () async {
+        final exitCode = await commandRunner.run(['forge', '-x']);
+        verify(
+          () => logger.err('Could not find an option or flag "-x".'),
+        ).called(1);
+        verify(() => logger.info('')).called(1);
+        final infoLog = verify(() => logger.info(captureAny())).captured.first;
+        expect(infoLog, usage);
+        expect(exitCode, equals(ExitCode.usage.code));
+      },
+    );
 
     test('parses args correctly', () async {
       final command = ForgeCommand(container);

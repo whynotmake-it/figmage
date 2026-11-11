@@ -17,8 +17,8 @@ class ColorThemeExtensionGenerator extends ModeThemeExtensionGenerator<int> {
     required super.interfaces,
     super.buildContextExtensionNullable = false,
   }) : super(
-          symbolReference: _colorReference,
-        );
+         symbolReference: _colorReference,
+       );
 
   @override
   Expression getConstructorExpression(int value) {

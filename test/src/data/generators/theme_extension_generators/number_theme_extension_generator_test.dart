@@ -38,29 +38,31 @@ void main() {
       ),
     );
   });
-  test('Should create a numbers class and nullable BuildContextExtension',
-      () async {
-    final generator = NumberThemeExtensionGenerator(
-      className: 'MyNumbersTheme',
-      valuesByNameByMode: valuesByNameByMode,
-      buildContextExtensionNullable: true,
-      interfaces: [],
-    );
-    expect(
-      generator.generateClass(),
-      equalsDart(
-        _expectedNumberExtensionClassString,
-        emitter,
-      ),
-    );
-    expect(
-      generator.generateExtension(),
-      equalsDart(
-        _expectedNullableNumberExtensionBuildContextExtensionString,
-        emitter,
-      ),
-    );
-  });
+  test(
+    'Should create a numbers class and nullable BuildContextExtension',
+    () async {
+      final generator = NumberThemeExtensionGenerator(
+        className: 'MyNumbersTheme',
+        valuesByNameByMode: valuesByNameByMode,
+        buildContextExtensionNullable: true,
+        interfaces: [],
+      );
+      expect(
+        generator.generateClass(),
+        equalsDart(
+          _expectedNumberExtensionClassString,
+          emitter,
+        ),
+      );
+      expect(
+        generator.generateExtension(),
+        equalsDart(
+          _expectedNullableNumberExtensionBuildContextExtensionString,
+          emitter,
+        ),
+      );
+    },
+  );
 }
 // **************************************************************************
 // TEST RESOURCES

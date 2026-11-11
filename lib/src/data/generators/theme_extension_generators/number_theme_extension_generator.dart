@@ -13,12 +13,12 @@ class NumberThemeExtensionGenerator
     required super.interfaces,
     super.buildContextExtensionNullable = false,
   }) : super(
-          symbolReference: const Reference('double'),
-          lerpReference: const Reference(
-            'lerpDouble',
-            'dart:ui',
-          ),
-        );
+         symbolReference: const Reference('double'),
+         lerpReference: const Reference(
+           'lerpDouble',
+           'dart:ui',
+         ),
+       );
 
   @override
   Expression getConstructorExpression(double value) {

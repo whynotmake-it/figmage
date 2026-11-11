@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:figmage/src/domain/models/config/config.dart';
+import 'package:figmage/src/domain/models/figmage_settings.dart';
 import 'package:figmage/src/domain/models/json_token.dart';
 import 'package:figmage/src/domain/models/style/design_style.dart';
 import 'package:figmage/src/domain/models/typography/typography.dart';
 import 'package:figmage/src/domain/models/variable/alias_or/alias_or.dart';
 import 'package:figmage/src/domain/providers/design_token_providers.dart';
 import 'package:figmage/src/domain/providers/logger_providers.dart';
+import 'package:figmage/src/domain/repositories/assets_repository.dart';
 import 'package:figmage/src/domain/repositories/json_tokens_repository.dart';
 import 'package:figmage/src/domain/repositories/styles_repository.dart';
 import 'package:figmage/src/domain/repositories/variables_repository.dart';
@@ -24,11 +28,17 @@ class _MockVariablesRepository extends Mock implements VariablesRepository {}
 
 class _MockJsonTokensRepository extends Mock implements JsonTokensRepository {}
 
+class _MockAssetsRepository extends Mock implements AssetsRepository {}
+
 class _MockLogger extends Mock implements Logger {}
 
 class _MockProgress extends Mock implements Progress {}
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(Directory('.'));
+  });
+
   late _MockLogger logger;
   late _MockProgress progress;
 
@@ -342,7 +352,7 @@ void main() {
       test('logs error', () async {
         try {
           await container.read(variablesProvider(mockSettings).future);
-        } catch (_) {}
+        } on Object catch (_) {}
         verify(
           () => progress.fail("Failed to fetch variables: unknown_message"),
         ).called(1);
@@ -372,7 +382,7 @@ void main() {
       test('logs error', () async {
         try {
           await container.read(variablesProvider(mockSettings).future);
-        } catch (_) {}
+        } on Object catch (_) {}
         verify(
           () => progress.fail(
             "Failed to fetch variables for unknown reason "
@@ -490,7 +500,7 @@ void main() {
       test('logs error', () async {
         try {
           await container.read(stylesProvider(mockSettings).future);
-        } catch (_) {}
+        } on Object catch (_) {}
         verify(
           () => progress.fail("Failed to fetch styles: unknown_message"),
         ).called(1);
@@ -523,7 +533,7 @@ void main() {
       test('logs error', () async {
         try {
           await container.read(stylesProvider(mockSettings).future);
-        } catch (_) {}
+        } on Object catch (_) {}
         verify(
           () => progress.fail(
             "Failed to fetch styles for unknown reason "
@@ -531,6 +541,124 @@ void main() {
           ),
         ).called(1);
       });
+    });
+  });
+
+  group('assetsProvider', () {
+    late _MockAssetsRepository assetsRepository;
+    late ProviderContainer container;
+
+    const nodes = {
+      '1:1': AssetNodeSettings(name: 'icon_one'),
+      '1:2': AssetNodeSettings(name: 'icon_two'),
+    };
+
+    FigmageSettings settingsWith({
+      AssetGenerationSettings assets = const AssetGenerationSettings(
+        generate: true,
+        nodes: nodes,
+      ),
+      String? fileId = 'fileId',
+      String? token = 'token',
+    }) => (
+      config: Config(assets: assets),
+      fileId: fileId,
+      path: '.',
+      token: token,
+    );
+
+    Future<Map<String, List<String?>>> fetch() =>
+        assetsRepository.fetchAndSaveAssets(
+          fileId: any(named: 'fileId'),
+          token: any(named: 'token'),
+          nodeSettings: any(named: 'nodeSettings'),
+          outputDir: any(named: 'outputDir'),
+        );
+
+    setUp(() {
+      assetsRepository = _MockAssetsRepository();
+      container = createContainer(
+        overrides: [
+          loggerProvider.overrideWith((ref) => logger),
+          assetsRepositoryProvider.overrideWith((ref) => assetsRepository),
+        ],
+      );
+    });
+
+    test('downloads nothing when asset generation is off', () async {
+      final result = await container.read(
+        assetsProvider(
+          settingsWith(assets: const AssetGenerationSettings(nodes: nodes)),
+        ).future,
+      );
+
+      expect(result, isEmpty);
+      verifyNever(fetch);
+      verifyNever(() => logger.warn(any()));
+    });
+
+    test('warns and skips when no nodes are configured', () async {
+      final result = await container.read(
+        assetsProvider(
+          settingsWith(
+            assets: const AssetGenerationSettings(generate: true),
+          ),
+        ).future,
+      );
+
+      expect(result, isEmpty);
+      verifyNever(fetch);
+      verify(() => logger.warn(any())).called(1);
+    });
+
+    test(
+      'warns and skips without a fileId, e.g. for JSON-only sources',
+      () async {
+        final result = await container.read(
+          assetsProvider(settingsWith(fileId: null, token: null)).future,
+        );
+
+        expect(result, isEmpty);
+        verifyNever(fetch);
+        verify(() => logger.warn(any())).called(1);
+      },
+    );
+
+    test('returns downloaded assets and drops failed renders', () async {
+      when(fetch).thenAnswer(
+        (_) async => {
+          '1:1': ['icon_one.png'],
+          '1:2': [null],
+        },
+      );
+
+      final result = await container.read(
+        assetsProvider(settingsWith()).future,
+      );
+
+      expect(result, {
+        '1:1': ['icon_one.png'],
+      });
+      verify(
+        () => assetsRepository.fetchAndSaveAssets(
+          fileId: 'fileId',
+          token: 'token',
+          nodeSettings: nodes,
+          outputDir: any(named: 'outputDir'),
+        ),
+      ).called(1);
+      verify(() => progress.complete(any())).called(1);
+    });
+
+    test('returns no assets when the download fails', () async {
+      when(fetch).thenThrow(const UnauthorizedAssetsException());
+
+      final result = await container.read(
+        assetsProvider(settingsWith()).future,
+      );
+
+      expect(result, isEmpty);
+      verify(() => progress.fail(any())).called(1);
     });
   });
 }

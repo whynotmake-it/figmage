@@ -68,7 +68,7 @@ final filteredTokensProvider =
       if (settings.fileId != null && settings.token != null) {
         try {
           variables = await ref.watch(variablesProvider(settings).future);
-        } catch (_) {
+        } on Object catch (_) {
           variables = [];
         }
       } else {
@@ -79,7 +79,7 @@ final filteredTokensProvider =
       if (settings.fileId != null && settings.token != null) {
         try {
           styles = await ref.watch(stylesProvider(settings).future);
-        } catch (_) {
+        } on Object catch (_) {
           styles = [];
         }
       } else {
@@ -228,34 +228,42 @@ final variablesProvider =
 /// Provides a map of downloaded assets from the file in [FigmageSettings].
 ///
 /// Returns a map of node IDs to their downloaded asset file paths (per scale).
+///
+/// Assets are always downloaded from Figma, also when the tokens come from
+/// JSON files. Nothing is downloaded when asset generation is turned off.
 final assetsProvider =
     FutureProvider.family<Map<String, List<String>>, FigmageSettings>((
       ref,
       settings,
     ) async {
       final logger = ref.watch(loggerProvider);
+      final assetSettings = settings.config.assets;
+
+      if (!assetSettings.generate) {
+        return {};
+      }
+      if (assetSettings.nodes.isEmpty) {
+        logger.warn(
+          "Asset generation is on, but no asset nodes are listed in "
+          "figmage.yaml. Skipping assets.",
+        );
+        return {};
+      }
+      final (fileId, token) = (settings.fileId, settings.token);
+      if (fileId == null || token == null) {
+        logger.warn(
+          "Assets are downloaded from Figma, so they need a fileId and a "
+          "token. Skipping assets.",
+        );
+        return {};
+      }
+
       final repo = ref.watch(assetsRepositoryProvider);
       final assetsProgress = logger.progress("Downloading assets...");
 
       try {
-        if (settings.config.assets.nodes.isEmpty) {
-          assetsProgress.fail(
-            "No assets specified in figmage.yaml - nothing to download",
-          );
-          return {};
-        }
-        if (settings.fileId == null || settings.token == null) {
-          assetsProgress.fail(
-            "Assets require both fileId and token to be configured.",
-          );
-          throw ArgumentError.notNull(
-            settings.fileId == null ? 'fileId' : 'token',
-          );
-        }
-        final fileId = settings.fileId!;
-        final token = settings.token!;
         // Scale must be a number between 0.01 and 4
-        if (settings.config.assets.nodes.entries.any(
+        if (assetSettings.nodes.entries.any(
           (e) => e.value.scales.any((s) => s < 0.01 || s > 4),
         )) {
           logger.warn(
@@ -267,7 +275,7 @@ Figma only supports scale values between 0.01 and 4, values out of this range wi
         final assets = await repo.fetchAndSaveAssets(
           fileId: fileId,
           token: token,
-          nodeSettings: settings.config.assets.nodes,
+          nodeSettings: assetSettings.nodes,
           outputDir: Directory('${settings.path}/assets'),
         );
         assetsProgress.update('Download complete.');
@@ -306,7 +314,7 @@ Some assets failed to render. This may be due to:
       } on AssetsException catch (e) {
         assetsProgress.fail("Failed to download assets: ${e.message}");
         return {};
-      } catch (e) {
+      } on Object catch (e) {
         assetsProgress.fail(
           "Failed to download assets for unknown reason ($e)",
         );

@@ -92,7 +92,7 @@ class FigmaAssetsRepository implements AssetsRepository {
 
       await file.writeAsBytes(response.bodyBytes);
       return file;
-    } catch (_) {
+    } on Object catch (_) {
       // If anything goes wrong, return null
       return null;
     }

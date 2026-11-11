@@ -4,7 +4,8 @@ import 'package:figmage/src/command_runner.dart';
 import 'package:riverpod/riverpod.dart';
 
 Future<void> main(List<String> args) async {
-  final container = ProviderContainer();
+  // A CLI run should fail fast instead of retrying failing providers.
+  final container = ProviderContainer(retry: (_, _) => null);
   await _flushThenExit(await FigmageCommandRunner(container).run(args));
 }
 

@@ -19,6 +19,7 @@ void main() {
         ];
 
         final container = ProviderContainer(
+          retry: (_, _) => null,
           overrides: [
             generatedPackageProvider.overrideWith((ref, settings) async {
               return fakeGeneratedFiles;
@@ -101,19 +102,19 @@ void main() {
         final theme = File('${tempDir.path}/theme.json');
 
         await theme.writeAsString(
-          '''
+          r'''
 {
   "colors": {
     "light": {
-      "surface": {"\$type": "color", "\$value": "#ffffff"},
-      "text": {"\$type": "color", "\$value": "#111111"}
+      "surface": {"$type": "color", "$value": "#ffffff"},
+      "text": {"$type": "color", "$value": "#111111"}
     },
     "dark": {
-      "surface": {"\$type": "color", "\$value": "#000000"},
-      "text": {"\$type": "color", "\$value": "#f0f0f0"}
+      "surface": {"$type": "color", "$value": "#000000"},
+      "text": {"$type": "color", "$value": "#f0f0f0"}
     },
     "compact": {
-      "badge": {"\$type": "color", "\$value": "#ff0000"}
+      "badge": {"$type": "color", "$value": "#ff0000"}
     }
   }
 }
@@ -121,11 +122,11 @@ void main() {
         );
 
         await resolver.writeAsString(
-          '''
+          r'''
 {
   "version": "2025.10",
   "sets": {
-    "theme": {"\$ref": "./theme.json"}
+    "theme": {"$ref": "./theme.json"}
   },
   "resolutionOrder": ["theme"]
 }
@@ -137,6 +138,7 @@ void main() {
         ];
 
         final container = ProviderContainer(
+          retry: (_, _) => null,
           overrides: [
             generatedPackageProvider.overrideWith((ref, settings) async {
               return fakeGeneratedFiles;
@@ -149,10 +151,10 @@ void main() {
           fileId: null,
           token: null,
           path: tempDir.path,
-          config: Config(
+          config: const Config(
             dropUnresolved: true,
-            colors: const GenerationSettings(from: ['theme']),
-            json: const JsonTokenSourceConfig(paths: [r'$resolver.json']),
+            colors: GenerationSettings(from: ['theme']),
+            json: JsonTokenSourceConfig(paths: [r'$resolver.json']),
           ),
         );
 

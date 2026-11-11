@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'typography.dart';
@@ -9,6 +9,7 @@ part of 'typography.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -29,16 +30,21 @@ $TypographyCopyWith<Typography> get copyWith => _$TypographyCopyWithImpl<Typogra
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Typography&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontFamilyPostScriptName, fontFamilyPostScriptName) || other.fontFamilyPostScriptName == fontFamilyPostScriptName)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontWeight, fontWeight) || other.fontWeight == fontWeight)&&(identical(other.decoration, decoration) || other.decoration == decoration)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.letterSpacing, letterSpacing) || other.letterSpacing == letterSpacing)&&(identical(other.wordSpacing, wordSpacing) || other.wordSpacing == wordSpacing)&&(identical(other.height, height) || other.height == height));
+  final _this = this as Typography;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Typography&&(identical(other.fontFamily, _this.fontFamily) || other.fontFamily == _this.fontFamily)&&(identical(other.fontFamilyPostScriptName, _this.fontFamilyPostScriptName) || other.fontFamilyPostScriptName == _this.fontFamilyPostScriptName)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.fontWeight, _this.fontWeight) || other.fontWeight == _this.fontWeight)&&(identical(other.decoration, _this.decoration) || other.decoration == _this.decoration)&&(identical(other.fontStyle, _this.fontStyle) || other.fontStyle == _this.fontStyle)&&(identical(other.letterSpacing, _this.letterSpacing) || other.letterSpacing == _this.letterSpacing)&&(identical(other.wordSpacing, _this.wordSpacing) || other.wordSpacing == _this.wordSpacing)&&(identical(other.height, _this.height) || other.height == _this.height));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fontFamily,fontFamilyPostScriptName,fontSize,fontWeight,decoration,fontStyle,letterSpacing,wordSpacing,height);
+int get hashCode {
+  final _this = this as Typography;
+  return Object.hash(runtimeType,_this.fontFamily,_this.fontFamilyPostScriptName,_this.fontSize,_this.fontWeight,_this.decoration,_this.fontStyle,_this.letterSpacing,_this.wordSpacing,_this.height);
+}
 
 @override
 String toString() {
-  return 'Typography(fontFamily: $fontFamily, fontFamilyPostScriptName: $fontFamilyPostScriptName, fontSize: $fontSize, fontWeight: $fontWeight, decoration: $decoration, fontStyle: $fontStyle, letterSpacing: $letterSpacing, wordSpacing: $wordSpacing, height: $height)';
+  final _this = this as Typography;
+  return 'Typography(fontFamily: ${_this.fontFamily}, fontFamilyPostScriptName: ${_this.fontFamilyPostScriptName}, fontSize: ${_this.fontSize}, fontWeight: ${_this.fontWeight}, decoration: ${_this.decoration}, fontStyle: ${_this.fontStyle}, letterSpacing: ${_this.letterSpacing}, wordSpacing: ${_this.wordSpacing}, height: ${_this.height})';
 }
 
 
@@ -67,7 +73,7 @@ class _$TypographyCopyWithImpl<$Res>
 /// Create a copy of Typography
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? fontFamily = null,Object? fontFamilyPostScriptName = freezed,Object? fontSize = null,Object? fontWeight = null,Object? decoration = null,Object? fontStyle = null,Object? letterSpacing = null,Object? wordSpacing = null,Object? height = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Typography(
 fontFamily: null == fontFamily ? _self.fontFamily : fontFamily // ignore: cast_nullable_to_non_nullable
 as String,fontFamilyPostScriptName: freezed == fontFamilyPostScriptName ? _self.fontFamilyPostScriptName : fontFamilyPostScriptName // ignore: cast_nullable_to_non_nullable
 as String?,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
@@ -239,16 +245,18 @@ _$TypographyCopyWith<_Typography> get copyWith => __$TypographyCopyWithImpl<_Typ
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Typography&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontFamilyPostScriptName, fontFamilyPostScriptName) || other.fontFamilyPostScriptName == fontFamilyPostScriptName)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontWeight, fontWeight) || other.fontWeight == fontWeight)&&(identical(other.decoration, decoration) || other.decoration == decoration)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.letterSpacing, letterSpacing) || other.letterSpacing == letterSpacing)&&(identical(other.wordSpacing, wordSpacing) || other.wordSpacing == wordSpacing)&&(identical(other.height, height) || other.height == height));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Typography&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontFamilyPostScriptName, fontFamilyPostScriptName) || other.fontFamilyPostScriptName == fontFamilyPostScriptName)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontWeight, fontWeight) || other.fontWeight == fontWeight)&&(identical(other.decoration, decoration) || other.decoration == decoration)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.letterSpacing, letterSpacing) || other.letterSpacing == letterSpacing)&&(identical(other.wordSpacing, wordSpacing) || other.wordSpacing == wordSpacing)&&(identical(other.height, height) || other.height == height));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fontFamily,fontFamilyPostScriptName,fontSize,fontWeight,decoration,fontStyle,letterSpacing,wordSpacing,height);
+int get hashCode {
+    return Object.hash(runtimeType,fontFamily,fontFamilyPostScriptName,fontSize,fontWeight,decoration,fontStyle,letterSpacing,wordSpacing,height);
+}
 
 @override
 String toString() {
-  return 'Typography(fontFamily: $fontFamily, fontFamilyPostScriptName: $fontFamilyPostScriptName, fontSize: $fontSize, fontWeight: $fontWeight, decoration: $decoration, fontStyle: $fontStyle, letterSpacing: $letterSpacing, wordSpacing: $wordSpacing, height: $height)';
+    return 'Typography(fontFamily: $fontFamily, fontFamilyPostScriptName: $fontFamilyPostScriptName, fontSize: $fontSize, fontWeight: $fontWeight, decoration: $decoration, fontStyle: $fontStyle, letterSpacing: $letterSpacing, wordSpacing: $wordSpacing, height: $height)';
 }
 
 

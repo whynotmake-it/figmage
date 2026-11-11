@@ -1,4 +1,5 @@
-// ignore_for_file: prefer_const_constructors, avoid_slow_async_io
+// Tests construct fresh instances on purpose instead of sharing constants.
+// ignore_for_file: prefer_const_constructors
 import 'dart:convert';
 import 'dart:io';
 
@@ -260,6 +261,7 @@ void main() {
       });
 
       group('with mixed (#38)', () {
+        // Assigned in setUp to keep the generated files around for the test.
         // ignore: unused_local_variable
         late Iterable<File> files;
         setUp(() async {

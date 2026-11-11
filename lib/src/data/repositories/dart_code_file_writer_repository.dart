@@ -24,7 +24,7 @@ class DartCodeFileWriterRepository implements FileWriterRepository {
           mode: append ? FileMode.append : FileMode.write,
         );
         yield file;
-      } catch (_) {}
+      } on Object catch (_) {}
     }
   }
 }

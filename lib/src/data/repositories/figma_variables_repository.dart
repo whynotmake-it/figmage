@@ -30,15 +30,14 @@ class FigmaVariablesRepository implements VariablesRepository {
   }) async {
     final client = FigmaClient(token);
     try {
-      // ignore: unnecessary_await_in_return
       return await client.getLocalVariables(fileId);
     } on FigmaException catch (e) {
       if (e.code == 403) {
         throw const UnauthorizedVariablesException();
       } else {
-        throw UnknownVariablesException(e.message ?? e.toString());
+        throw UnknownVariablesException(e.message);
       }
-    } catch (e) {
+    } on Object catch (e) {
       throw UnknownVariablesException(e.toString());
     }
   }
@@ -54,10 +53,19 @@ class FigmaVariablesRepository implements VariablesRepository {
     final variableCollections = variablesResponse.meta.variableCollections;
     final dtoVariables = variablesResponse.meta.variables;
 
-    final variables = dtoVariables.values.map((dtoVariable) {
+    // Skip variable types figmage can't generate code for (e.g. motion).
+    final supportedVariables = dtoVariables.values.where(
+      (dtoVariable) =>
+          VariableTypeX.fromResolvedDataType(dtoVariable.resolvedType) != null,
+    );
+
+    final variables = supportedVariables.map((dtoVariable) {
       final variableCollection =
           variableCollections[dtoVariable.variableCollectionId];
-      assert(variableCollection != null, 'VariableCollection can not be null');
+      assert(
+        variableCollection != null,
+        'VariableCollection can not be null',
+      );
       final modeNamesById = {
         for (final item in variableCollection!.modes) item.modeId: item.name,
       };
@@ -65,7 +73,7 @@ class FigmaVariablesRepository implements VariablesRepository {
 
       final resolvedType = VariableTypeX.fromResolvedDataType(
         dtoVariable.resolvedType,
-      );
+      )!;
 
       final codeSyntax = <String, String>{
         if (dtoVariable.codeSyntax.web != null)

@@ -8,7 +8,7 @@ import 'package:meta/meta.dart';
 /// A superlass for all design styles
 /// {@endtemplate}
 @immutable
-sealed class DesignStyle<T> with EquatableMixin implements DesignToken<T> {
+sealed class DesignStyle<T> with Equatable implements DesignToken<T> {
   /// {@macro design_style}
   const DesignStyle({
     required this.id,

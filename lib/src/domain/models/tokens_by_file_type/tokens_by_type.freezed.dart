@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'tokens_by_type.dart';
@@ -9,6 +9,7 @@ part of 'tokens_by_type.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TokensByTypeCopyWith<TokensByType> get copyWith => _$TokensByTypeCopyWithImpl<T
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TokensByType&&const DeepCollectionEquality().equals(other.colorTokens, colorTokens)&&const DeepCollectionEquality().equals(other.typographyTokens, typographyTokens)&&const DeepCollectionEquality().equals(other.numberTokens, numberTokens)&&const DeepCollectionEquality().equals(other.stringTokens, stringTokens)&&const DeepCollectionEquality().equals(other.boolTokens, boolTokens));
+  final _this = this as TokensByType;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TokensByType&&const DeepCollectionEquality().equals(other.colorTokens, _this.colorTokens)&&const DeepCollectionEquality().equals(other.typographyTokens, _this.typographyTokens)&&const DeepCollectionEquality().equals(other.numberTokens, _this.numberTokens)&&const DeepCollectionEquality().equals(other.stringTokens, _this.stringTokens)&&const DeepCollectionEquality().equals(other.boolTokens, _this.boolTokens));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(colorTokens),const DeepCollectionEquality().hash(typographyTokens),const DeepCollectionEquality().hash(numberTokens),const DeepCollectionEquality().hash(stringTokens),const DeepCollectionEquality().hash(boolTokens));
+int get hashCode {
+  final _this = this as TokensByType;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.colorTokens),const DeepCollectionEquality().hash(_this.typographyTokens),const DeepCollectionEquality().hash(_this.numberTokens),const DeepCollectionEquality().hash(_this.stringTokens),const DeepCollectionEquality().hash(_this.boolTokens));
+}
 
 @override
 String toString() {
-  return 'TokensByType(colorTokens: $colorTokens, typographyTokens: $typographyTokens, numberTokens: $numberTokens, stringTokens: $stringTokens, boolTokens: $boolTokens)';
+  final _this = this as TokensByType;
+  return 'TokensByType(colorTokens: ${_this.colorTokens}, typographyTokens: ${_this.typographyTokens}, numberTokens: ${_this.numberTokens}, stringTokens: ${_this.stringTokens}, boolTokens: ${_this.boolTokens})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TokensByTypeCopyWithImpl<$Res>
 /// Create a copy of TokensByType
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? colorTokens = null,Object? typographyTokens = null,Object? numberTokens = null,Object? stringTokens = null,Object? boolTokens = null,}) {
-  return _then(_self.copyWith(
+  return _then(TokensByType(
 colorTokens: null == colorTokens ? _self.colorTokens : colorTokens // ignore: cast_nullable_to_non_nullable
 as Iterable<DesignToken<int>>,typographyTokens: null == typographyTokens ? _self.typographyTokens : typographyTokens // ignore: cast_nullable_to_non_nullable
 as Iterable<DesignToken<Typography>>,numberTokens: null == numberTokens ? _self.numberTokens : numberTokens // ignore: cast_nullable_to_non_nullable
@@ -223,16 +229,18 @@ _$TokensByTypeCopyWith<_TokensByType> get copyWith => __$TokensByTypeCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TokensByType&&const DeepCollectionEquality().equals(other.colorTokens, colorTokens)&&const DeepCollectionEquality().equals(other.typographyTokens, typographyTokens)&&const DeepCollectionEquality().equals(other.numberTokens, numberTokens)&&const DeepCollectionEquality().equals(other.stringTokens, stringTokens)&&const DeepCollectionEquality().equals(other.boolTokens, boolTokens));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TokensByType&&const DeepCollectionEquality().equals(other.colorTokens, colorTokens)&&const DeepCollectionEquality().equals(other.typographyTokens, typographyTokens)&&const DeepCollectionEquality().equals(other.numberTokens, numberTokens)&&const DeepCollectionEquality().equals(other.stringTokens, stringTokens)&&const DeepCollectionEquality().equals(other.boolTokens, boolTokens));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(colorTokens),const DeepCollectionEquality().hash(typographyTokens),const DeepCollectionEquality().hash(numberTokens),const DeepCollectionEquality().hash(stringTokens),const DeepCollectionEquality().hash(boolTokens));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(colorTokens),const DeepCollectionEquality().hash(typographyTokens),const DeepCollectionEquality().hash(numberTokens),const DeepCollectionEquality().hash(stringTokens),const DeepCollectionEquality().hash(boolTokens));
+}
 
 @override
 String toString() {
-  return 'TokensByType(colorTokens: $colorTokens, typographyTokens: $typographyTokens, numberTokens: $numberTokens, stringTokens: $stringTokens, boolTokens: $boolTokens)';
+    return 'TokensByType(colorTokens: $colorTokens, typographyTokens: $typographyTokens, numberTokens: $numberTokens, stringTokens: $stringTokens, boolTokens: $boolTokens)';
 }
 
 

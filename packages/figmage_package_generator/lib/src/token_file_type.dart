@@ -39,7 +39,7 @@ enum TokenFileType {
       return TokenFileType.values.firstWhere(
         (element) => element.filename == filename,
       );
-    } catch (_) {
+    } on Object catch (_) {
       throw ArgumentError.value(
         filename,
         "filename",
@@ -52,7 +52,7 @@ enum TokenFileType {
   static TokenFileType? tryFromFilename(String value) {
     try {
       return TokenFileType.fromFilename(value);
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }

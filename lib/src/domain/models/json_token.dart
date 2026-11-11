@@ -5,7 +5,7 @@ import 'package:figmage/src/domain/models/variable/alias_or/alias_or.dart';
 /// {@template json_token}
 /// A design token parsed from JSON input.
 /// {@endtemplate}
-class JsonToken<T> with EquatableMixin implements DesignToken<T> {
+class JsonToken<T> with Equatable implements DesignToken<T> {
   /// {@macro json_token}
   const JsonToken({
     required this.name,

@@ -54,7 +54,7 @@ abstract class ModeThemeExtensionGenerator<T>
   @override
   final Iterable<InterfaceSettings> interfaces;
 
-  /// A map with the following structure: <ModeName<ValueName, Value>>
+  /// A map with the following structure: `<ModeName<ValueName, Value>>`
   ///
   /// The value can be optional, in case some aliases were unresolved.
   final Map<String, Map<String, T?>> valuesByNameByMode;

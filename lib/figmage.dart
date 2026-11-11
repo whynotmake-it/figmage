@@ -7,4 +7,4 @@
 /// # see usage
 /// figmage --help
 /// ```
-library figmage;
+library;

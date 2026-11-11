@@ -52,7 +52,7 @@ void main() {
     tearDown(() {
       try {
         testDirectory.deleteSync(recursive: true);
-      } catch (_) {}
+      } on Object catch (_) {}
     });
 
     group('can generate from local styles file', skip: skipMessage, () {

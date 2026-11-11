@@ -20,10 +20,15 @@ final generationStateProvider = AsyncNotifierProvider.autoDispose
     );
 
 /// The notifier for the forge command
-class GenerationNotifier
-    extends AutoDisposeFamilyAsyncNotifier<ExitCode, ArgResults> {
+class GenerationNotifier extends AsyncNotifier<ExitCode> {
+  /// Creates a [GenerationNotifier] for the given command line [arg]s.
+  GenerationNotifier(this.arg);
+
+  /// The parsed command line arguments of the forge command.
+  final ArgResults arg;
+
   @override
-  Future<ExitCode> build(ArgResults arg) async {
+  Future<ExitCode> build() async {
     final logger = ref.watch(loggerProvider);
 
     final FigmageSettings settings;
@@ -70,7 +75,7 @@ class GenerationNotifier
 
     try {
       await ref.watch(postGenerationTasksProvider(generatedFiles).future);
-    } catch (e) {
+    } on Object catch (e) {
       logger.warn("Failed to run post generation tasks: $e");
     }
 

@@ -36,8 +36,7 @@ final generatorsProvider =
         );
 
         final typesByFile = <File, TokenFileType>{
-          for (final file in files)
-            if (file.tokenFileType case final type?) file: type,
+          for (final file in files) file: ?file.tokenFileType,
         };
 
         final progress = logger.progress(

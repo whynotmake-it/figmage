@@ -298,8 +298,8 @@ class FileJsonTokensRepository implements JsonTokensRepository {
       ),
     );
 
-    for (final message in diagnostics.toSet()) {
-      onDiagnostic?.call(message);
+    if (onDiagnostic != null) {
+      diagnostics.toSet().forEach(onDiagnostic);
     }
 
     return tokens;
@@ -1019,7 +1019,7 @@ AliasOr<T> _resolveValue<T>({
     } on FormatException {
       visitStack.remove(tokenKey);
       rethrow;
-    } catch (_) {
+    } on Object catch (_) {
       diagnostics.add(
         'Failed to parse literal value at ${_formatPath(token.pathSegments)} '
         'in ${token.filePath}.',

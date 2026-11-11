@@ -120,12 +120,7 @@ class FigmaStylesRepository implements StylesRepository {
     );
     final stylesFromNodes = [
       for (final node in styleNodes)
-        if (_transformNode(
-              node,
-              onDiagnostic: onProgress,
-            )
-            case final style?)
-          style,
+        ?_transformNode(node, onDiagnostic: onProgress),
     ];
     final droppedNodes = styleNodes.length - stylesFromNodes.length;
     onProgress?.call(

@@ -33,7 +33,7 @@ assets:
 ''');
 
         // Create container and command runner
-        final container = ProviderContainer();
+        final container = ProviderContainer(retry: (_, _) => null);
         addTearDown(container.dispose);
 
         // Using the command runner to enable break points

@@ -41,7 +41,7 @@ void main() {
           Directory.current = testDir;
 
           try {
-            final container = ProviderContainer();
+            final container = ProviderContainer(retry: (_, _) => null);
             final exitCode = await FigmageCommandRunner(container).run([
               'forge',
               '-f',

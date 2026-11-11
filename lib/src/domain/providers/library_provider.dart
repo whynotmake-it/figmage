@@ -13,7 +13,8 @@ final librariesProvider =
         final logger = ref.watch(loggerProvider);
 
         final progress = logger.progress(
-          "Creating library form ${generatorsByFile.length} generation results...",
+          "Creating library from ${generatorsByFile.length} "
+          "generation results...",
         );
 
         final dartfmt = DartFormatter(

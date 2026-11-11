@@ -23,7 +23,7 @@ part 'config.g.dart';
   checked: true,
   explicitToJson: true,
 )
-class Config with EquatableMixin {
+class Config with Equatable {
   /// {@macro config}
   const Config({
     this.packageName,
@@ -191,7 +191,7 @@ class Config with EquatableMixin {
 /// generate the token and which paths to generate from.
 /// {@endtemplate}
 @JsonSerializable(anyMap: true, checked: true)
-class GenerationSettings with EquatableMixin {
+class GenerationSettings with Equatable {
   /// {@macro generation_settings}
   const GenerationSettings({
     this.generate = true,
@@ -227,7 +227,7 @@ class GenerationSettings with EquatableMixin {
 /// Settings for JSON token sources.
 /// {@endtemplate}
 @JsonSerializable(anyMap: true, checked: true)
-class JsonTokenSourceConfig with EquatableMixin {
+class JsonTokenSourceConfig with Equatable {
   /// {@macro json_token_source_config}
   const JsonTokenSourceConfig({
     this.paths = const [],
@@ -288,7 +288,7 @@ class TypographyGenerationSettings extends GenerationSettings {
 ///
 /// {@endtemplate}
 @JsonSerializable(anyMap: true, checked: true)
-class InheritanceSettings with EquatableMixin {
+class InheritanceSettings with Equatable {
   /// {@macro inheritance_settings}
   const InheritanceSettings({
     this.collections = const [],
@@ -328,7 +328,7 @@ class InheritanceSettings with EquatableMixin {
 /// interface.
 /// {@endtemplate}
 @JsonSerializable(anyMap: true, checked: true)
-class InterfaceSettings with EquatableMixin {
+class InterfaceSettings with Equatable {
   /// {@macro interface_settings}
   const InterfaceSettings({
     required this.name,
@@ -356,7 +356,7 @@ class InterfaceSettings with EquatableMixin {
 /// Settings for a single asset node from Figma.
 /// {@endtemplate}
 @JsonSerializable(anyMap: true, checked: true)
-class AssetNodeSettings with EquatableMixin {
+class AssetNodeSettings with Equatable {
   /// {@macro asset_node_settings}
   const AssetNodeSettings({
     required this.name,

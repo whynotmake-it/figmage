@@ -46,7 +46,7 @@ Directory createFigmageTestDirectory({String name = 'test_package'}) {
   addTearDown(() {
     try {
       testDir.deleteSync(recursive: true);
-    } catch (e) {
+    } on Object catch (e) {
       logger.warn('Warning: Failed to clean up test directory: $e');
     }
   });

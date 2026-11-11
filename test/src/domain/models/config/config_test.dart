@@ -1,3 +1,4 @@
+// Untyped literals mirror the dynamic maps that YAML parsing produces.
 // ignore_for_file: inference_failure_on_collection_literal
 
 import 'package:figmage/src/domain/models/config/config.dart';

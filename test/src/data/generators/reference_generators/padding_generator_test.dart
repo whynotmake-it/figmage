@@ -37,26 +37,28 @@ void main() {
       ),
     );
   });
-  test('Should create a padding class and nullable BuildContextExtension',
-      () async {
-    final generator = PaddingGenerator(
-      className: 'WebPadding',
-      fromClass: const Reference('MyNumbers'),
-      valueNames: valueNames,
-      buildContextExtensionNullable: true,
-    );
-    expect(
-      generator.generateClass(),
-      equalsDart(_expectedPaddingClassString, emitter),
-    );
-    expect(
-      generator.generateExtension(),
-      equalsDart(
-        _expectedNullablePaddingBuildContextExtensionString,
-        emitter,
-      ),
-    );
-  });
+  test(
+    'Should create a padding class and nullable BuildContextExtension',
+    () async {
+      final generator = PaddingGenerator(
+        className: 'WebPadding',
+        fromClass: const Reference('MyNumbers'),
+        valueNames: valueNames,
+        buildContextExtensionNullable: true,
+      );
+      expect(
+        generator.generateClass(),
+        equalsDart(_expectedPaddingClassString, emitter),
+      );
+      expect(
+        generator.generateExtension(),
+        equalsDart(
+          _expectedNullablePaddingBuildContextExtensionString,
+          emitter,
+        ),
+      );
+    },
+  );
 }
 // **************************************************************************
 // TEST RESOURCES

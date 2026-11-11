@@ -20,8 +20,9 @@ void main() {
 
     setUp(() {
       configRepository = _MockConfigRepository();
-      when(() => configRepository.readConfigFromFile(file: any(named: 'file')))
-          .thenAnswer((_) async => config);
+      when(
+        () => configRepository.readConfigFromFile(file: any(named: 'file')),
+      ).thenAnswer((_) async => config);
 
       container = createContainer(
         overrides: [
@@ -52,8 +53,8 @@ void main() {
       ]);
     });
 
-    test('calls repo with null if no path provided', () {
-      container.read(configProvider(null).future);
+    test('calls repo with null if no path provided', () async {
+      await container.read(configProvider(null).future);
       verify(
         () => configRepository.readConfigFromFile(
           file: any(named: 'file', that: isNull),

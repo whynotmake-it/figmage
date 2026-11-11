@@ -3,8 +3,9 @@ import 'package:figmage/src/domain/models/style/design_style.dart';
 import 'package:riverpod/riverpod.dart';
 
 /// A provider for a [StylesRepository] that fetches styles from Figma.
-final stylesRepositoryProvider =
-    Provider<StylesRepository>((ref) => FigmaStylesRepository());
+final stylesRepositoryProvider = Provider<StylesRepository>(
+  (ref) => FigmaStylesRepository(),
+);
 
 /// {@template styles_repository}
 /// This repository is responsible for fetching styles.
@@ -42,7 +43,8 @@ class UnauthorizedStylesException extends StylesException {
   const UnauthorizedStylesException();
 
   @override
-  String get message => 'Unauthorized. Make sure you have a valid access token '
+  String get message =>
+      'Unauthorized. Make sure you have a valid access token '
       'that can access the file.';
 }
 
@@ -53,7 +55,7 @@ class UnauthorizedStylesException extends StylesException {
 class UnknownStylesException extends StylesException {
   /// {@macro unknown_styles_exception}
   const UnknownStylesException(String? message)
-      : message = message ?? 'Unknown error happened during styles fetching.';
+    : message = message ?? 'Unknown error happened during styles fetching.';
 
   @override
   final String message;

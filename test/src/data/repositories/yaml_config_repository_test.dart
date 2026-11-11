@@ -45,8 +45,9 @@ void main() {
 
       test('defaults to ./figmage.yaml and logs path', () async {
         sut.readConfigFromFile();
-        verify(() => logger.info("Reading config from ./figmage.yaml"))
-            .called(1);
+        verify(
+          () => logger.info("Reading config from ./figmage.yaml"),
+        ).called(1);
       });
 
       test('checks if file exists and returns default config if not', () async {
@@ -81,6 +82,7 @@ void main() {
           config.packageDescription,
           'Design Tokens generated from our Figma',
         );
+        expect(config.json.paths, ['tokens.json', 'tokens_extra.json']);
 
         expect(config.colors.generate, true);
         expect(config.colors.from, ['color', 'color2']);
@@ -160,6 +162,10 @@ fileId: 'fileId'
 packageName: Design Token Package
 packageDescription: Design Tokens generated from our Figma
 outputPath: ./path
+json:
+  paths:
+    - 'tokens.json'
+    - 'tokens_extra.json'
 colors:
   generate: true
   from:

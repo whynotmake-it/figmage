@@ -43,8 +43,9 @@ void main() {
         ];
         when(() => progress.fail(any())).thenReturn(null);
         final result = await sut.runMaintenanceTasks(files, progress: progress);
-        verify(() => progress.fail("No pubspec.yaml found in generated files"))
-            .called(1);
+        verify(
+          () => progress.fail("No pubspec.yaml found in generated files"),
+        ).called(1);
         expect(result, files);
       });
 

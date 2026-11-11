@@ -23,9 +23,9 @@ class FigmagePackageGenerator {
   const FigmagePackageGenerator({
     PackageUriResolver? packageUriResolver,
     GeneratorTargetFactory? generatorTargetFactory,
-  })  : _packageUriResolver = packageUriResolver ?? Isolate.resolvePackageUri,
-        _generatorTargetFactory =
-            generatorTargetFactory ?? DirectoryGeneratorTarget.new;
+  }) : _packageUriResolver = packageUriResolver ?? Isolate.resolvePackageUri,
+       _generatorTargetFactory =
+           generatorTargetFactory ?? DirectoryGeneratorTarget.new;
 
   final PackageUriResolver _packageUriResolver;
 

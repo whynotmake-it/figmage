@@ -38,9 +38,9 @@ extension StringDartConversionX on String {
     }
     return switch (pathSegments) {
       [final first, ...final rest] => [
-          first.toCamelCase().trim(),
-          ...rest.map((e) => e.toTitleCase().trim()),
-        ],
+        first.toCamelCase().trim(),
+        ...rest.map((e) => e.toTitleCase().trim()),
+      ],
       // coverage:ignore-start
       // This is never going to happen, because pathSegments is never empty.
       _ => throw StateError('Invalid path segments: $pathSegments'),

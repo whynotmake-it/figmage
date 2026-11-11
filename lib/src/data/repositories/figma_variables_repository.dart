@@ -9,7 +9,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 @visibleForTesting
 typedef VariablesData = ({
   Map<String, Variable<dynamic>> variables,
-  Map<String, LocalVariableCollection> variableCollections
+  Map<String, LocalVariableCollection> variableCollections,
 });
 
 /// The implementation of [VariablesRepository] for Figma.
@@ -30,15 +30,14 @@ class FigmaVariablesRepository implements VariablesRepository {
   }) async {
     final client = FigmaClient(token);
     try {
-      // ignore: unnecessary_await_in_return
       return await client.getLocalVariables(fileId);
     } on FigmaException catch (e) {
       if (e.code == 403) {
         throw const UnauthorizedVariablesException();
       } else {
-        throw UnknownVariablesException(e.message ?? e.toString());
+        throw UnknownVariablesException(e.message);
       }
-    } catch (e) {
+    } on Object catch (e) {
       throw UnknownVariablesException(e.toString());
     }
   }
@@ -54,18 +53,28 @@ class FigmaVariablesRepository implements VariablesRepository {
     final variableCollections = variablesResponse.meta.variableCollections;
     final dtoVariables = variablesResponse.meta.variables;
 
-    final variables = dtoVariables.values.map((dtoVariable) {
+    // Skip variable types figmage can't generate code for (e.g. motion).
+    final supportedVariables = dtoVariables.values.where(
+      (dtoVariable) =>
+          VariableTypeX.fromResolvedDataType(dtoVariable.resolvedType) != null,
+    );
+
+    final variables = supportedVariables.map((dtoVariable) {
       final variableCollection =
           variableCollections[dtoVariable.variableCollectionId];
-      assert(variableCollection != null, 'VariableCollection can not be null');
+      assert(
+        variableCollection != null,
+        'VariableCollection can not be null',
+      );
       final modeNamesById = {
         for (final item in variableCollection!.modes) item.modeId: item.name,
       };
       final collectionName = variableCollection.name;
 
-      final resolvedType =
-          VariableTypeX.fromResolvedDataType(dtoVariable.resolvedType);
-      
+      final resolvedType = VariableTypeX.fromResolvedDataType(
+        dtoVariable.resolvedType,
+      )!;
+
       final codeSyntax = <String, String>{
         if (dtoVariable.codeSyntax.web != null)
           'WEB': dtoVariable.codeSyntax.web!,
@@ -79,89 +88,89 @@ class FigmaVariablesRepository implements VariablesRepository {
 
       return switch (resolvedType) {
         VariableType.string => StringVariable(
-            id: dtoVariable.id,
-            name: dtoVariable.name,
-            remote: dtoVariable.remote,
-            key: dtoVariable.key,
-            variableCollectionId: dtoVariable.variableCollectionId,
-            variableCollectionName: collectionName,
-            resolvedType: resolvedType,
-            description: dtoVariable.description,
-            hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
-            scopes: scopes,
-            codeSyntax: codeSyntax,
-            deletedButReferenced: dtoVariable.deletedButReferenced,
-            valuesByModeId: dtoVariable.valuesByMode.map(
-              (key, value) => MapEntry(
-                key,
-                _resolveAlias(value: value, dtoVariables: dtoVariables),
-              ),
+          id: dtoVariable.id,
+          name: dtoVariable.name,
+          remote: dtoVariable.remote,
+          key: dtoVariable.key,
+          variableCollectionId: dtoVariable.variableCollectionId,
+          variableCollectionName: collectionName,
+          resolvedType: resolvedType,
+          description: dtoVariable.description,
+          hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
+          scopes: scopes,
+          codeSyntax: codeSyntax,
+          deletedButReferenced: dtoVariable.deletedButReferenced,
+          valuesByModeId: dtoVariable.valuesByMode.map(
+            (key, value) => MapEntry(
+              key,
+              _resolveAlias(value: value, dtoVariables: dtoVariables),
             ),
-            collectionModeNamesById: modeNamesById,
           ),
+          collectionModeNamesById: modeNamesById,
+        ),
         VariableType.boolean => BoolVariable(
-            id: dtoVariable.id,
-            name: dtoVariable.name,
-            remote: dtoVariable.remote,
-            key: dtoVariable.key,
-            variableCollectionId: dtoVariable.variableCollectionId,
-            variableCollectionName: collectionName,
-            resolvedType: resolvedType,
-            description: dtoVariable.description,
-            hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
-            scopes: scopes,
-            codeSyntax: codeSyntax,
-            deletedButReferenced: dtoVariable.deletedButReferenced,
-            valuesByModeId: dtoVariable.valuesByMode.map(
-              (key, value) => MapEntry(
-                key,
-                _resolveAlias(value: value, dtoVariables: dtoVariables),
-              ),
+          id: dtoVariable.id,
+          name: dtoVariable.name,
+          remote: dtoVariable.remote,
+          key: dtoVariable.key,
+          variableCollectionId: dtoVariable.variableCollectionId,
+          variableCollectionName: collectionName,
+          resolvedType: resolvedType,
+          description: dtoVariable.description,
+          hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
+          scopes: scopes,
+          codeSyntax: codeSyntax,
+          deletedButReferenced: dtoVariable.deletedButReferenced,
+          valuesByModeId: dtoVariable.valuesByMode.map(
+            (key, value) => MapEntry(
+              key,
+              _resolveAlias(value: value, dtoVariables: dtoVariables),
             ),
-            collectionModeNamesById: modeNamesById,
           ),
+          collectionModeNamesById: modeNamesById,
+        ),
         VariableType.color => ColorVariable(
-            id: dtoVariable.id,
-            name: dtoVariable.name,
-            remote: dtoVariable.remote,
-            key: dtoVariable.key,
-            variableCollectionId: dtoVariable.variableCollectionId,
-            variableCollectionName: collectionName,
-            resolvedType: resolvedType,
-            description: dtoVariable.description,
-            hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
-            scopes: scopes,
-            codeSyntax: codeSyntax,
-            deletedButReferenced: dtoVariable.deletedButReferenced,
-            valuesByModeId: dtoVariable.valuesByMode.map(
-              (key, value) => MapEntry(
-                key,
-                _resolveAlias(value: value, dtoVariables: dtoVariables),
-              ),
+          id: dtoVariable.id,
+          name: dtoVariable.name,
+          remote: dtoVariable.remote,
+          key: dtoVariable.key,
+          variableCollectionId: dtoVariable.variableCollectionId,
+          variableCollectionName: collectionName,
+          resolvedType: resolvedType,
+          description: dtoVariable.description,
+          hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
+          scopes: scopes,
+          codeSyntax: codeSyntax,
+          deletedButReferenced: dtoVariable.deletedButReferenced,
+          valuesByModeId: dtoVariable.valuesByMode.map(
+            (key, value) => MapEntry(
+              key,
+              _resolveAlias(value: value, dtoVariables: dtoVariables),
             ),
-            collectionModeNamesById: modeNamesById,
           ),
+          collectionModeNamesById: modeNamesById,
+        ),
         VariableType.float => FloatVariable(
-            id: dtoVariable.id,
-            name: dtoVariable.name,
-            remote: dtoVariable.remote,
-            key: dtoVariable.key,
-            variableCollectionId: dtoVariable.variableCollectionId,
-            variableCollectionName: collectionName,
-            resolvedType: resolvedType,
-            description: dtoVariable.description,
-            hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
-            scopes: scopes,
-            codeSyntax: codeSyntax,
-            deletedButReferenced: dtoVariable.deletedButReferenced,
-            valuesByModeId: dtoVariable.valuesByMode.map(
-              (key, value) => MapEntry(
-                key,
-                _resolveAlias(value: value, dtoVariables: dtoVariables),
-              ),
+          id: dtoVariable.id,
+          name: dtoVariable.name,
+          remote: dtoVariable.remote,
+          key: dtoVariable.key,
+          variableCollectionId: dtoVariable.variableCollectionId,
+          variableCollectionName: collectionName,
+          resolvedType: resolvedType,
+          description: dtoVariable.description,
+          hiddenFromPublishing: dtoVariable.hiddenFromPublishing,
+          scopes: scopes,
+          codeSyntax: codeSyntax,
+          deletedButReferenced: dtoVariable.deletedButReferenced,
+          valuesByModeId: dtoVariable.valuesByMode.map(
+            (key, value) => MapEntry(
+              key,
+              _resolveAlias(value: value, dtoVariables: dtoVariables),
             ),
-            collectionModeNamesById: modeNamesById,
           ),
+          collectionModeNamesById: modeNamesById,
+        ),
       };
     });
     return variables.cast<Variable<dynamic>>().toList();
@@ -185,19 +194,19 @@ class FigmaVariablesRepository implements VariablesRepository {
     }
     return switch (value) {
       VariableAlias() => Alias(
-          id: value.id,
-          aliasOrValue: _resolveAlias(
-            value: dtoVariables[value.id]!.valuesByMode.values.first,
-            dtoVariables: dtoVariables,
-          ),
+        id: value.id,
+        aliasOrValue: _resolveAlias(
+          value: dtoVariables[value.id]!.valuesByMode.values.first,
+          dtoVariables: dtoVariables,
         ),
+      ),
       bool() => AliasData(data: value as T),
       num() => AliasData(data: _convertNumeric<T>(value)),
       String() => AliasData(data: value as T),
       Rgba() => AliasData(data: _rgbaToInt(value) as T),
       _ => throw UnimplementedError(
-          'Unsupported value type: ${value.runtimeType}',
-        ),
+        'Unsupported value type: ${value.runtimeType}',
+      ),
     };
   }
 

@@ -51,8 +51,9 @@ class FigmaAssetsRepository implements AssetsRepository {
           );
 
           final images = await _downloadImages(
-            images: result.images
-                .map((key, value) => MapEntry(key, value?.toString())),
+            images: result.images.map(
+              (key, value) => MapEntry(key, value?.toString()),
+            ),
             nodeSettings: nodeSettings,
             scale: scale.toDouble(),
             outputDir: outputDir,
@@ -72,63 +73,62 @@ class FigmaAssetsRepository implements AssetsRepository {
   }
 
   Future<File?> _downloadImage({
-  required String url,
-  required String fileName,
-  required Directory outputDir,
-}) async {
-  try {
-    final filePath = path.join(outputDir.path, fileName);
-    final file = File(filePath);
+    required String url,
+    required String fileName,
+    required Directory outputDir,
+  }) async {
+    try {
+      final filePath = path.join(outputDir.path, fileName);
+      final file = File(filePath);
 
-    // Ensure the parent directory exists
-    await file.parent.create(recursive: true);
+      // Ensure the parent directory exists
+      await file.parent.create(recursive: true);
 
-    final response = await http.get(Uri.parse(url));
-    if (response.statusCode != 200) {
-      // Download failed
-      return null;
-    }
-
-    await file.writeAsBytes(response.bodyBytes);
-    return file;
-  } catch (_) {
-    // If anything goes wrong, return null
-    return null;
-  }
-}
-
-Future<Map<String, String?>> _downloadImages({
-  required Map<String, String?> images,
-  required Map<String, AssetNodeSettings> nodeSettings,
-  required double scale,
-  required Directory outputDir,
-}) async {
-  final assetEntries = await Future.wait(
-    images.entries.map((entry) async {
-      final key = entry.key;
-      final url = entry.value;
-      final config = nodeSettings[key];
-
-      if (url == null || config == null) {
-        return MapEntry(key, null);
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200) {
+        // Download failed
+        return null;
       }
 
-      final scaleSuffix = scale == 1 ? '' : '@${scale}x';
-      final fileName = '${config.name}$scaleSuffix.png';
+      await file.writeAsBytes(response.bodyBytes);
+      return file;
+    } on Object catch (_) {
+      // If anything goes wrong, return null
+      return null;
+    }
+  }
 
-      final file = await _downloadImage(
-        url: url,
-        fileName: fileName,
-        outputDir: outputDir,
-      );
+  Future<Map<String, String?>> _downloadImages({
+    required Map<String, String?> images,
+    required Map<String, AssetNodeSettings> nodeSettings,
+    required double scale,
+    required Directory outputDir,
+  }) async {
+    final assetEntries = await Future.wait(
+      images.entries.map((entry) async {
+        final key = entry.key;
+        final url = entry.value;
+        final config = nodeSettings[key];
 
-      return MapEntry(key, file?.uri.pathSegments.last);
-    }),
-  );
+        if (url == null || config == null) {
+          return MapEntry(key, null);
+        }
 
-  return Map.fromEntries(assetEntries);
-}
+        final scaleSuffix = scale == 1 ? '' : '@${scale}x';
+        final fileName = '${config.name}$scaleSuffix.png';
 
+        final file = await _downloadImage(
+          url: url,
+          fileName: fileName,
+          outputDir: outputDir,
+        );
+
+        return MapEntry(key, file?.uri.pathSegments.last);
+      }),
+    );
+
+    return Map.fromEntries(assetEntries);
+  }
 
   Never _handleFigmaException(FigmaException e) {
     throw switch (e) {

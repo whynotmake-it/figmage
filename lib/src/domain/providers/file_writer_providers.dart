@@ -6,17 +6,19 @@ import 'package:riverpod/riverpod.dart';
 
 /// Writes the generated code to files and returns the list of files written.
 final fileWriterProvider =
-    FutureProvider.family<Iterable<File>, Map<File, String>>(
-        (ref, codeByFiles) async {
-  final repo = ref.watch(fileWriterRepositoryProvider);
-  final logger = ref.watch(loggerProvider);
-  final progress = logger.progress("Writing files...");
-  try {
-    final files = repo.writeFiles(codeByFiles: codeByFiles);
-    progress.complete("Wrote ${files.length} files");
-    return files;
-  } catch (_) {
-    progress.fail("Failed to write files");
-    rethrow;
-  }
-});
+    FutureProvider.family<Iterable<File>, Map<File, String>>((
+      ref,
+      codeByFiles,
+    ) async {
+      final repo = ref.watch(fileWriterRepositoryProvider);
+      final logger = ref.watch(loggerProvider);
+      final progress = logger.progress("Writing files...");
+      try {
+        final files = repo.writeFiles(codeByFiles: codeByFiles);
+        progress.complete("Wrote ${files.length} files");
+        return files;
+      } catch (_) {
+        progress.fail("Failed to write files");
+        rethrow;
+      }
+    });

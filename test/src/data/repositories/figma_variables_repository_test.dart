@@ -2,7 +2,8 @@ import 'package:figma/figma.dart';
 import 'package:figmage/src/data/repositories/figma_variables_repository.dart';
 import 'package:figmage/src/domain/models/variable/alias_or/alias_or.dart';
 import 'package:figmage/src/domain/models/variable/variable.dart';
-import 'package:figmage/src/domain/models/variable/variable_type.dart' as domain;
+import 'package:figmage/src/domain/models/variable/variable_type.dart'
+    as domain;
 
 import 'package:test/test.dart';
 
@@ -128,6 +129,39 @@ void main() {
         variables.first.valuesByModeId['1:0'],
         equals(const AliasOr<int>.data(data: 4286038042)),
       );
+    });
+
+    test('skips variable types figmage does not support (e.g. motion)', () {
+      final repository = FigmaVariablesRepository();
+      final variables = repository.fromDtoToModel(
+        LocalVariablesResponse(
+          meta: LocalVariablesMeta(
+            variableCollections: variablesResponse.meta.variableCollections,
+            variables: {
+              for (final (id, type) in [
+                ('VariableID:1:2', VariableResolvedDataType.color),
+                ('VariableID:3:1', VariableResolvedDataType.timing),
+                ('VariableID:3:2', VariableResolvedDataType.easing),
+              ])
+                id: LocalVariable(
+                  id: id,
+                  name: 'variable $id',
+                  remote: false,
+                  key: id,
+                  variableCollectionId: 'VariableCollectionId:0:3',
+                  resolvedType: type,
+                  description: '',
+                  hiddenFromPublishing: false,
+                  valuesByMode: const {'0:0': 1.0, '1:0': 1.0},
+                  scopes: const [VariableScope.allScopes],
+                  codeSyntax: const VariableCodeSyntax(),
+                ),
+            },
+          ),
+        ),
+      );
+
+      expect(variables.map((v) => v.id), ['VariableID:1:2']);
     });
   });
 }

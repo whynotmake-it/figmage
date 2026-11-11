@@ -14,7 +14,7 @@ enum TextDecoration {
   underline,
 
   /// An overline decoration
-  overline
+  overline,
 }
 
 /// Whether to slant the glyphs in the font
@@ -43,7 +43,12 @@ sealed class Typography with _$Typography {
     @Default(FontStyle.normal) FontStyle fontStyle,
     @Default(1.0) double letterSpacing,
     @Default(1.0) double wordSpacing,
-    @Default(1.0) double height,
+
+    /// The line height as a multiple of [fontSize].
+    ///
+    /// `null` means the source specified no line height, so Flutter uses the
+    /// font's own metrics - the equivalent of Figma's automatic line height.
+    double? height,
   }) = _Typography;
 
   const Typography._();

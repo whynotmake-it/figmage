@@ -11,7 +11,7 @@ import 'package:figmage/src/domain/models/variable/variable_type.dart';
 /// It provides classes for different types of variables: boolean, float,
 /// color, and string.
 /// {@endtemplate}
-sealed class Variable<T> with EquatableMixin implements DesignToken<T> {
+sealed class Variable<T> with Equatable implements DesignToken<T> {
   /// {@macro variable}
   const Variable({
     required this.id,
@@ -82,31 +82,31 @@ sealed class Variable<T> with EquatableMixin implements DesignToken<T> {
 
   @override
   Map<String, AliasOr<T>> get valuesByModeName => valuesByModeId.map(
-        (key, value) => MapEntry(collectionModeNamesById[key]!, value),
-      );
+    (key, value) => MapEntry(collectionModeNamesById[key]!, value),
+  );
 
   @override
   String get fullName => switch (variableCollectionName) {
-        "" => name,
-        _ => "$variableCollectionName/$name",
-      };
+    "" => name,
+    _ => "$variableCollectionName/$name",
+  };
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        remote,
-        key,
-        variableCollectionId,
-        variableCollectionName,
-        resolvedType,
-        description,
-        hiddenFromPublishing,
-        scopes,
-        codeSyntax,
-        collectionModeNamesById,
-        deletedButReferenced,
-      ];
+    id,
+    name,
+    remote,
+    key,
+    variableCollectionId,
+    variableCollectionName,
+    resolvedType,
+    description,
+    hiddenFromPublishing,
+    scopes,
+    codeSyntax,
+    collectionModeNamesById,
+    deletedButReferenced,
+  ];
 
   @override
   bool? get stringify => true;

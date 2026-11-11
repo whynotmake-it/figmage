@@ -92,6 +92,7 @@ void main(List<String> args) {
       final result = formatter.format(
         generator.generate().accept(emitter).toString(),
       );
+      // This tool prints the README snippet to stdout on purpose.
       // ignore: avoid_print
       print(
         "```dart"

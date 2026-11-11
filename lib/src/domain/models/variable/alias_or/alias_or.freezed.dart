@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'alias_or.dart';
@@ -9,6 +9,7 @@ part of 'alias_or.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$AliasOr<T> {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AliasOr<T>);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AliasOr<T>);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AliasOr<$T>()';
+    return 'AliasOr<$T>()';
 }
 
 
@@ -196,16 +197,18 @@ $AliasDataCopyWith<T, AliasData<T>> get copyWith => _$AliasDataCopyWithImpl<T, A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AliasData<T>&&const DeepCollectionEquality().equals(other.data, data));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AliasData<T>&&const DeepCollectionEquality().equals(other.data, data));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(data));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(data));
+}
 
 @override
 String toString() {
-  return 'AliasOr<$T>.data(data: $data)';
+    return 'AliasOr<$T>.data(data: $data)';
 }
 
 
@@ -263,16 +266,18 @@ $AliasCopyWith<T, Alias<T>> get copyWith => _$AliasCopyWithImpl<T, Alias<T>>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Alias<T>&&(identical(other.id, id) || other.id == id)&&(identical(other.aliasOrValue, aliasOrValue) || other.aliasOrValue == aliasOrValue));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Alias<T>&&(identical(other.id, id) || other.id == id)&&(identical(other.aliasOrValue, aliasOrValue) || other.aliasOrValue == aliasOrValue));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,aliasOrValue);
+int get hashCode {
+    return Object.hash(runtimeType,id,aliasOrValue);
+}
 
 @override
 String toString() {
-  return 'AliasOr<$T>.alias(id: $id, aliasOrValue: $aliasOrValue)';
+    return 'AliasOr<$T>.alias(id: $id, aliasOrValue: $aliasOrValue)';
 }
 
 
@@ -339,16 +344,18 @@ $AliasUnresolvedCopyWith<T, AliasUnresolved<T>> get copyWith => _$AliasUnresolve
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AliasUnresolved<T>&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AliasUnresolved<T>&&(identical(other.id, id) || other.id == id));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'AliasOr<$T>.unresolved(id: $id)';
+    return 'AliasOr<$T>.unresolved(id: $id)';
 }
 
 

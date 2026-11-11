@@ -16,14 +16,19 @@ import 'package:riverpod/riverpod.dart';
 /// Provides the [GenerationNotifier] state
 final generationStateProvider = AsyncNotifierProvider.autoDispose
     .family<GenerationNotifier, ExitCode, ArgResults>(
-  GenerationNotifier.new,
-);
+      GenerationNotifier.new,
+    );
 
 /// The notifier for the forge command
-class GenerationNotifier
-    extends AutoDisposeFamilyAsyncNotifier<ExitCode, ArgResults> {
+class GenerationNotifier extends AsyncNotifier<ExitCode> {
+  /// Creates a [GenerationNotifier] for the given command line [arg]s.
+  GenerationNotifier(this.arg);
+
+  /// The parsed command line arguments of the forge command.
+  final ArgResults arg;
+
   @override
-  Future<ExitCode> build(ArgResults arg) async {
+  Future<ExitCode> build() async {
     final logger = ref.watch(loggerProvider);
 
     final FigmageSettings settings;
@@ -40,9 +45,10 @@ class GenerationNotifier
         filteredTokensProvider(settings).future,
       );
     } catch (e) {
-      logger.err("Neither styles nor variables could be obtained from file "
-          "${settings.fileId}");
-      if (settings.config.stylesFromLibrary) {
+      logger.err(
+        "No tokens could be obtained from the configured sources.",
+      );
+      if (settings.config.stylesFromLibrary && settings.fileId != null) {
         logger.warn(
           "Make sure you have published the file's library, "
           "or set stylesFromLibrary to false.",
@@ -56,8 +62,9 @@ class GenerationNotifier
       generatedPackageProvider(settings).future,
     );
 
-    final generatorsByFiles =
-        await ref.watch(generatorsProvider(settings).future);
+    final generatorsByFiles = await ref.watch(
+      generatorsProvider(settings).future,
+    );
 
     final codeByFile = ref.watch(librariesProvider(generatorsByFiles));
 
@@ -68,7 +75,7 @@ class GenerationNotifier
 
     try {
       await ref.watch(postGenerationTasksProvider(generatedFiles).future);
-    } catch (e) {
+    } on Object catch (e) {
       logger.warn("Failed to run post generation tasks: $e");
     }
 

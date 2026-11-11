@@ -3,12 +3,13 @@ import 'package:figmage/src/domain/models/variable/variable.dart';
 import 'package:riverpod/riverpod.dart';
 
 /// A map of variable values organized by collection, mode, and variable name.
-typedef VariableValuesByIdByModeByCollection<T>
-    = Map<String, Map<String, Map<String, T>>>;
+typedef VariableValuesByIdByModeByCollection<T> =
+    Map<String, Map<String, Map<String, T>>>;
 
 /// A provider for a [VariablesRepository] that fetches variables from Figma.
-final variablesRepositoryProvider =
-    Provider<VariablesRepository>((ref) => FigmaVariablesRepository());
+final variablesRepositoryProvider = Provider<VariablesRepository>(
+  (ref) => FigmaVariablesRepository(),
+);
 
 /// {@template variables_repository}
 /// A repository for fetching variable values from a Figma file.
@@ -46,10 +47,11 @@ sealed class VariablesException implements Exception {
 class UnauthorizedVariablesException extends VariablesException {
   /// {@macro unauthorized_variables_exception}
   const UnauthorizedVariablesException([String? message])
-      : message = message ??
-            'Unauthorized. Make sure you have a valid access token '
-                'that can access the file and that you are a Figma Enterprise '
-                'team member.';
+    : message =
+          message ??
+          'Unauthorized. Make sure you have a valid access token '
+              'that can access the file and that you are a Figma Enterprise '
+              'team member.';
 
   @override
   final String message;
@@ -62,8 +64,7 @@ class UnauthorizedVariablesException extends VariablesException {
 class UnknownVariablesException extends VariablesException {
   /// {@macro unknown_variables_exception}
   const UnknownVariablesException(String? message)
-      : message =
-            message ?? 'Unknown error happened during variables fetching.';
+    : message = message ?? 'Unknown error happened during variables fetching.';
 
   @override
   final String message;

@@ -4,7 +4,8 @@ import 'package:figmage/src/command_runner.dart';
 import 'package:riverpod/riverpod.dart';
 
 Future<void> main(List<String> args) async {
-  final container = ProviderContainer();
+  // A CLI run should fail fast instead of retrying failing providers.
+  final container = ProviderContainer(retry: (_, _) => null);
   await _flushThenExit(await FigmageCommandRunner(container).run(args));
 }
 
@@ -15,6 +16,8 @@ Future<void> main(List<String> args) async {
 /// exited already. This is useful to prevent Future chains from proceeding
 /// after you've decided to exit.
 Future<void> _flushThenExit(int status) {
-  return Future.wait<void>([stdout.close(), stderr.close()])
-      .then<void>((_) => exit(status));
+  return Future.wait<void>([
+    stdout.close(),
+    stderr.close(),
+  ]).then<void>((_) => exit(status));
 }

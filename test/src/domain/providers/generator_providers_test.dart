@@ -61,8 +61,9 @@ void main() {
       container = createContainer(
         overrides: [
           loggerProvider.overrideWith((ref) => logger),
-          filteredTokensProvider
-              .overrideWith((ref, arg) => mockTokensByFileType),
+          filteredTokensProvider.overrideWith(
+            (ref, arg) => mockTokensByFileType,
+          ),
           generatedPackageProvider.overrideWith((ref, arg) => mockGenerated),
         ],
       );

@@ -11,8 +11,9 @@ void main() {
   group('VariableFilterX', () {
     group("filterByFrom", () {
       test("should return all if from is empty", () {
-        final variables =
-            mockVariables.filterByFrom(const GenerationSettings());
+        final variables = mockVariables.filterByFrom(
+          const GenerationSettings(),
+        );
         expect(variables, mockVariables);
       });
       test("filters by prefix correctly", () {

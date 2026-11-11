@@ -28,10 +28,12 @@ void main() {
         expect("123Hello".removeLeadingNumbers(), equals(r"$123Hello"));
       });
 
-      test("returns the string when the string does not start with a number",
-          () {
-        expect("Hello123".removeLeadingNumbers(), equals("Hello123"));
-      });
+      test(
+        "returns the string when the string does not start with a number",
+        () {
+          expect("Hello123".removeLeadingNumbers(), equals("Hello123"));
+        },
+      );
     });
 
     group("asCamelCasePath", () {

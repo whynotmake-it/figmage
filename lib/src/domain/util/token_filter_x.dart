@@ -7,10 +7,10 @@ import 'package:figmage/src/domain/util/values_by_name_by_mode_x.dart';
 extension TokenFilterX<X> on Iterable<DesignToken<X>> {
   /// Filters the variables by the `settings.from` list
   Iterable<DesignToken<X>> filterByFrom(GenerationSettings settings) => where(
-        (variable) =>
-            settings.from.isEmpty ||
-            settings.from.any(variable.fullName.startsWith),
-      );
+    (variable) =>
+        settings.from.isEmpty ||
+        settings.from.any(variable.fullName.startsWith),
+  );
 
   /// Sorts tokens by their name property.
   List<DesignToken<X>> sortTokensByName() {
@@ -19,17 +19,18 @@ extension TokenFilterX<X> on Iterable<DesignToken<X>> {
 
   /// Extracts all unique mode names from tokens and sorts them.
   Set<String> getAllUniqueSortedModes() {
-    return expand((token) => token.valuesByModeName.keys)
-        .sortedBy((mode) => mode)
-        .toSet();
+    return expand(
+      (token) => token.valuesByModeName.keys,
+    ).sortedBy((mode) => mode).toSet();
   }
 
   /// Extracts all tokens that have at least 1 mode that can't be resolved.
   Iterable<DesignToken<X>> getUnresolvedTokens() {
     return [
       ...where(
-        (token) => token.valuesByModeName.values
-            .any((alias) => alias.resolveValue == null),
+        (token) => token.valuesByModeName.values.any(
+          (alias) => alias.resolveValue == null,
+        ),
       ),
     ];
   }
@@ -38,8 +39,9 @@ extension TokenFilterX<X> on Iterable<DesignToken<X>> {
   Iterable<DesignToken<X>> getResolvableTokens() {
     return [
       ...where(
-        (token) => token.valuesByModeName.values
-            .every((alias) => alias.resolveValue != null),
+        (token) => token.valuesByModeName.values.every(
+          (alias) => alias.resolveValue != null,
+        ),
       ),
     ];
   }
@@ -69,8 +71,9 @@ extension TokenFilterX<X> on Iterable<DesignToken<X>> {
     for (final name in valueNames) {
       yield (
         name: name,
-        resolvedInAllModes:
-            valuesByModeByName.allModesResolved(valueName: name),
+        resolvedInAllModes: valuesByModeByName.allModesResolved(
+          valueName: name,
+        ),
       );
     }
   }

@@ -1,4 +1,5 @@
-// ignore_for_file: prefer_const_constructors, avoid_slow_async_io
+// Tests construct fresh instances on purpose instead of sharing constants.
+// ignore_for_file: prefer_const_constructors
 import 'dart:convert';
 import 'dart:io';
 
@@ -74,12 +75,14 @@ void main() {
           description: "A test",
         );
 
-        final content = verify(
-          () => generatorTarget.createFile(
-            any(that: equals("pubspec.yaml")),
-            captureAny(),
-          ),
-        ).captured.first as List<int>;
+        final content =
+            verify(
+                  () => generatorTarget.createFile(
+                    any(that: equals("pubspec.yaml")),
+                    captureAny(),
+                  ),
+                ).captured.first
+                as List<int>;
 
         final decoded = utf8.decode(content);
 
@@ -94,38 +97,44 @@ void main() {
           description: "A test",
         );
 
-        final content = verify(
-          () => generatorTarget.createFile(
-            any(that: equals("pubspec.yaml")),
-            captureAny(),
-          ),
-        ).captured.first as List<int>;
+        final content =
+            verify(
+                  () => generatorTarget.createFile(
+                    any(that: equals("pubspec.yaml")),
+                    captureAny(),
+                  ),
+                ).captured.first
+                as List<int>;
 
         final decoded = utf8.decode(content);
 
         expect(decoded, contains("google_fonts: ^6.2.1"));
       });
 
-      test('pubspec doesnt contain google_fonts dependency if unwanted',
-          () async {
-        await sut.generate(
-          projectName: "figmage_example",
-          dir: testDirectory,
-          description: "A test",
-          useGoogleFonts: false,
-        );
+      test(
+        'pubspec doesnt contain google_fonts dependency if unwanted',
+        () async {
+          await sut.generate(
+            projectName: "figmage_example",
+            dir: testDirectory,
+            description: "A test",
+            useGoogleFonts: false,
+          );
 
-        final content = verify(
-          () => generatorTarget.createFile(
-            any(that: equals("pubspec.yaml")),
-            captureAny(),
-          ),
-        ).captured.first as List<int>;
+          final content =
+              verify(
+                    () => generatorTarget.createFile(
+                      any(that: equals("pubspec.yaml")),
+                      captureAny(),
+                    ),
+                  ).captured.first
+                  as List<int>;
 
-        final decoded = utf8.decode(content);
+          final decoded = utf8.decode(content);
 
-        expect(decoded, isNot(contains("google_fonts: ^6.1.0")));
-      });
+          expect(decoded, isNot(contains("google_fonts: ^6.1.0")));
+        },
+      );
 
       test('generates non-empty README.md', () async {
         await sut.generate(
@@ -167,12 +176,14 @@ void main() {
           }
         });
         test('all generated type files are in export', () {
-          final content = verify(
-            () => generatorTarget.createFile(
-              any(that: contains("figmage_example.dart")),
-              captureAny(),
-            ),
-          ).captured.first as List<int>;
+          final content =
+              verify(
+                    () => generatorTarget.createFile(
+                      any(that: contains("figmage_example.dart")),
+                      captureAny(),
+                    ),
+                  ).captured.first
+                  as List<int>;
           final decoded = utf8.decode(content);
 
           expect(
@@ -232,12 +243,14 @@ void main() {
         });
 
         test('none of the generated files are in export', () {
-          final content = verify(
-            () => generatorTarget.createFile(
-              any(that: contains("figmage_example.dart")),
-              captureAny(),
-            ),
-          ).captured.first as List<int>;
+          final content =
+              verify(
+                    () => generatorTarget.createFile(
+                      any(that: contains("figmage_example.dart")),
+                      captureAny(),
+                    ),
+                  ).captured.first
+                  as List<int>;
           final decoded = utf8.decode(content);
 
           expect(
@@ -248,6 +261,7 @@ void main() {
       });
 
       group('with mixed (#38)', () {
+        // Assigned in setUp to keep the generated files around for the test.
         // ignore: unused_local_variable
         late Iterable<File> files;
         setUp(() async {
@@ -298,12 +312,14 @@ void main() {
         });
 
         test('only the generated files are in export', () {
-          final content = verify(
-            () => generatorTarget.createFile(
-              any(that: contains("figmage_example.dart")),
-              captureAny(),
-            ),
-          ).captured.first as List<int>;
+          final content =
+              verify(
+                    () => generatorTarget.createFile(
+                      any(that: contains("figmage_example.dart")),
+                      captureAny(),
+                    ),
+                  ).captured.first
+                  as List<int>;
           final decoded = utf8.decode(content);
 
           expect(
@@ -340,32 +356,34 @@ void main() {
         );
       });
 
-      test('generates none of the package specific files if asPackage is false',
-          () async {
-        await sut.generate(
-          projectName: "figmage_example",
-          dir: testDirectory,
-          description: "A test",
-          asPackage: false,
-        );
-
-        final files = [
-          '.gitignore',
-          'analysis_options.yaml',
-          'CHANGELOG.md',
-          'pubspec.yaml',
-          'README.md',
-        ];
-
-        for (final file in files) {
-          verifyNever(
-            () => generatorTarget.createFile(
-              any(that: equals(file)),
-              any(),
-            ),
+      test(
+        'generates none of the package specific files if asPackage is false',
+        () async {
+          await sut.generate(
+            projectName: "figmage_example",
+            dir: testDirectory,
+            description: "A test",
+            asPackage: false,
           );
-        }
-      });
+
+          final files = [
+            '.gitignore',
+            'analysis_options.yaml',
+            'CHANGELOG.md',
+            'pubspec.yaml',
+            'README.md',
+          ];
+
+          for (final file in files) {
+            verifyNever(
+              () => generatorTarget.createFile(
+                any(that: equals(file)),
+                any(),
+              ),
+            );
+          }
+        },
+      );
 
       test('generates correctly at custom token path', () async {
         await sut.generate(
@@ -375,12 +393,14 @@ void main() {
           tokenPath: "custom/path/to/tokens",
         );
 
-        final barrelFile = verify(
-          () => generatorTarget.createFile(
-            any(that: contains("figmage_example.dart")),
-            captureAny(),
-          ),
-        ).captured.first as List<int>;
+        final barrelFile =
+            verify(
+                  () => generatorTarget.createFile(
+                    any(that: contains("figmage_example.dart")),
+                    captureAny(),
+                  ),
+                ).captured.first
+                as List<int>;
 
         expect(
           utf8.decode(barrelFile),

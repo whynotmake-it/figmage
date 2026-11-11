@@ -40,7 +40,7 @@ void main() {
       final result = sut.generate();
       final emitter = DartEmitter(allocator: Allocator());
       expect(result, equalsDart(_expectedFile, emitter));
-  });
+    });
 
     test('generate keeps duplicate style names by suffixing', () async {
       sut = TypographyFileGenerator(
@@ -98,7 +98,6 @@ class Typography extends ThemeExtension<Typography> {
           fontWeight: FontWeight.w400,
           fontStyle: FontStyle.normal,
           letterSpacing: 1.0,
-          height: 1.0,
           decoration: TextDecoration.underline,
         );
 

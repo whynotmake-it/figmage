@@ -38,8 +38,8 @@ sealed class AliasOr<T> with _$AliasOr<T> {
 
   /// Returns the resolved value of the [AliasOr] instance.
   T? get resolveValue => switch (this) {
-        AliasData(:final data) => data,
-        Alias(:final aliasOrValue) => aliasOrValue.resolveValue,
-        AliasUnresolved() => null,
-      };
+    AliasData(:final data) => data,
+    Alias(:final aliasOrValue) => aliasOrValue.resolveValue,
+    AliasUnresolved() => null,
+  };
 }

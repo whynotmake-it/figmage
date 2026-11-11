@@ -33,7 +33,7 @@ assets:
 ''');
 
         // Create container and command runner
-        final container = ProviderContainer();
+        final container = ProviderContainer(retry: (_, _) => null);
         addTearDown(container.dispose);
 
         // Using the command runner to enable break points
@@ -74,8 +74,9 @@ assets:
           'icon_two.png',
         ];
 
-        final assetFiles =
-            assetsDir.listSync().map((f) => f.path.split('/').last);
+        final assetFiles = assetsDir.listSync().map(
+          (f) => f.path.split('/').last,
+        );
         for (final expectedFile in expectedFiles) {
           expect(
             assetFiles.contains(expectedFile),

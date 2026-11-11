@@ -68,10 +68,12 @@ void main() {
       container = createContainer(
         overrides: [
           loggerProvider.overrideWith((ref) => logger),
-          variablesRepositoryProvider
-              .overrideWith((ref) => figmaVariablesRepository),
-          figmagePackageGeneratorProvider
-              .overrideWith((ref) => figmagePackageGenerator),
+          variablesRepositoryProvider.overrideWith(
+            (ref) => figmaVariablesRepository,
+          ),
+          figmagePackageGeneratorProvider.overrideWith(
+            (ref) => figmagePackageGenerator,
+          ),
         ],
       );
 
@@ -104,17 +106,19 @@ void main() {
       when(() => logger.progress(any())).thenReturn(progress);
     });
 
-    test('tells user how to use command when wrong arguments provided',
-        () async {
-      final exitCode = await commandRunner.run(['forge', '-x']);
-      verify(
-        () => logger.err('Could not find an option or flag "-x".'),
-      ).called(1);
-      verify(() => logger.info('')).called(1);
-      final infoLog = verify(() => logger.info(captureAny())).captured.first;
-      expect(infoLog, usage);
-      expect(exitCode, equals(ExitCode.usage.code));
-    });
+    test(
+      'tells user how to use command when wrong arguments provided',
+      () async {
+        final exitCode = await commandRunner.run(['forge', '-x']);
+        verify(
+          () => logger.err('Could not find an option or flag "-x".'),
+        ).called(1);
+        verify(() => logger.info('')).called(1);
+        final infoLog = verify(() => logger.info(captureAny())).captured.first;
+        expect(infoLog, usage);
+        expect(exitCode, equals(ExitCode.usage.code));
+      },
+    );
 
     test('parses args correctly', () async {
       final command = ForgeCommand(container);
@@ -128,9 +132,9 @@ void main() {
 
 const usage = '''
 Usage: figmage forge [arguments]
--h, --help                 Print this usage information.
--t, --token (mandatory)    Your figma API token
--p, --path                 The ouptut path for the generated package, if not provided, the current directory will be used.
--f, --fileId               Your figma file ID, needs to be either given here, or in the figmage.yaml
+-h, --help      Print this usage information.
+-t, --token     Your figma API token (required when using fileId)
+-p, --path      The ouptut path for the generated package, if not provided, the current directory will be used.
+-f, --fileId    Your figma file ID, needs to be either given here, or in the figmage.yaml
 
 Run "figmage help" to see global options.''';

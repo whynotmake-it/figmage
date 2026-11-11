@@ -119,22 +119,26 @@ See the [Filtering generated Tokens](#filtering-generated-tokens) section for mo
 Configuration for generating assets from Figma nodes.
 The following sub-options are available:
 
-- `generate`: Whether to generate assets. Defaults to `false`.
+- `generate`: Whether to generate assets. Defaults to `false`. Nothing is downloaded while this is `false`.
 - `nodes`: A map of node IDs to asset configurations.
 
 Each node configuration has:
 - `name`: The name to use for the asset in code
 - `scales`: List of scale factors to generate. Defaults to `[1]`
 
+Assets are always downloaded from Figma, so they need a `fileId` and a token, even when your tokens come from JSON files (`json.paths`).
+Without them, figmage skips the assets and still generates everything else.
+
 Example:
 ```yaml
 assets:
   generate: true
-  "1:5":  # Figma node ID
-    name: "check"
-    scales: [1, 2]
-  "23:1":
-    name: "example_name"
+  nodes:
+    "1:5":  # Figma node ID
+      name: "check"
+      scales: [1, 2]
+    "23:1":
+      name: "example_name"
 ```
 
 ### `dropUnresolved`

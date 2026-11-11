@@ -117,9 +117,16 @@ abstract class BaseFileGenerator<T> implements DesignTokenFileGenerator<T> {
     final usedClassNames = <String>{};
     final result = <String, String>{};
 
-    for (final entry in groupedTokens.entries) {
+    // Assign names in a fixed order, so the collection that gets a collision
+    // suffix doesn't depend on the order the tokens came in.
+    final sortedEntries = groupedTokens.entries.sortedBy((e) => e.key);
+
+    for (final entry in sortedEntries) {
       final classNamePath = _classNamePathForCollection(entry.value);
-      final baseClassName = _isMixedTokenCollection(entry.key)
+      // Tokens without a collection (e.g. top-level Figma styles) have no
+      // usable name of their own, so they are named after the token type.
+      final hasOwnName = classNamePath.contains(RegExp('[a-zA-Z0-9]'));
+      final baseClassName = _isMixedTokenCollection(entry.key) || !hasOwnName
           ? getClassNameForCollectionAndType(classNamePath, classType)
           : convertToValidClassName(classNamePath);
       final className = _getUniqueClassName(baseClassName, usedClassNames);

@@ -98,7 +98,6 @@ class Typography extends ThemeExtension<Typography> {
           fontWeight: FontWeight.w400,
           fontStyle: FontStyle.normal,
           letterSpacing: 1.0,
-          height: 1.0,
           decoration: TextDecoration.underline,
         );
 

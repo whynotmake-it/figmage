@@ -154,9 +154,7 @@ void main() {
             valuesByModeName: {'': AliasOr<int>.data(data: 0xff000000)},
           ),
         ],
-      );
-
-      generator.generate();
+      )..generate();
 
       expect(generator.calls, ['ColorPrimitives']);
     });
@@ -180,9 +178,7 @@ void main() {
             valuesByModeName: {'': AliasOr<int>.data(data: 0xffffffff)},
           ),
         ],
-      );
-
-      generator.generate();
+      )..generate();
 
       expect(generator.calls, contains('ColorsLight'));
       expect(generator.calls, contains('Brand'));
@@ -207,9 +203,7 @@ void main() {
             valuesByModeName: {'': AliasOr<int>.data(data: 0xffffffff)},
           ),
         ],
-      );
-
-      generator.generate();
+      )..generate();
 
       expect(generator.calls, ['Light', 'Light1']);
     });
